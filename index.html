@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#14231d">
+    <title>SocPublic Registro · Bitácora personal de tareas</title>
+    <meta
+      name="description"
+      content="Bitácora personal de tareas SocPublic: estados, pagos, pasos, informe y capturas en un solo lugar."
+    />
+    <meta property="og:title" content="SocPublic Registro · Tus tareas, en orden">
+    <meta
+      property="og:description"
+      content="Una bitácora personal para revisar pasos, preparar informes y guardar capturas de cada tarea SocPublic."
+    />
+    <meta property="og:type" content="website">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="assets/fonts/fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/fraunces-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="#inicio" aria-label="SocPublic Registro, volver al inicio">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M9.5 7.25h9.75L22.75 10.75v14H9.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M19.25 7.25v3.5h3.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="m12.75 18.25 2.25 2.25 4.5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-kicker">SocPublic</span>
+            <span class="brand-name">Registro</span>
+          </span>
+        </a>
+
+        <nav class="main-nav" aria-label="Navegación principal">
+          <a href="#bitacora">Bitácora</a>
+          <a href="#como-funciona">Cómo funciona</a>
+        </nav>
+
+        <span class="local-badge">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="12" cy="15" r="1.25" fill="currentColor"/>
+          </svg>
+          <span>Uso personal</span>
+        </span>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <section class="hero shell" id="inicio" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow hero-eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Bitácora personal · Vol. 01</p>
+          <h1 id="hero-title">Tus tareas,<br><span class="marker">en orden.</span></h1>
+          <p class="hero-lead">
+            Una bitácora personal para saber <strong>qué hacer</strong>, <strong>qué informar</strong> y
+            <strong>dónde está la captura</strong>. Sin hojas sueltas ni dudas antes de entregar.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#bitacora">
+              Explorar tareas
+              <span class="button-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5v15m0 0 6-6m-6 6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </a>
+            <a class="quiet-link" href="#como-funciona">Cómo funciona <span aria-hidden="true">↘</span></a>
+          </div>
+          <p class="hero-note">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="5" y="10" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            Tus avances se guardan solo en este navegador.
+          </p>
+        </div>
+
+        <section class="overview" aria-labelledby="overview-title">
+          <div class="overview-head">
+            <div>
+              <p class="eyebrow eyebrow-light">Resumen</p>
+              <h2 id="overview-title">Tu avance, de un vistazo.</h2>
+            </div>
+            <span class="overview-tag">N.º 01</span>
+          </div>
+
+          <div class="overview-progress">
+            <div class="progress-ring" id="progress-ring" role="img" aria-label="0 de 5 tareas completadas">
+              <div class="progress-ring-inner" aria-hidden="true">
+                <strong id="progress-count">0</strong>
+                <span>/ 5</span>
+              </div>
+            </div>
+            <div class="progress-copy">
+              <p class="progress-kicker">Tareas completadas</p>
+              <p class="progress-title" id="progress-title">Todo listo para empezar.</p>
+              <p class="progress-detail" id="progress-detail">Elige una tarea, revisa sus pasos y marca cuando esté entregada.</p>
+            </div>
+          </div>
+
+          <div class="overview-meter" aria-hidden="true"><span id="progress-bar"></span></div>
+
+          <dl class="overview-stats">
+            <div>
+              <dt>Tareas hechas</dt>
+              <dd><strong id="stat-done">0</strong><span>de 5</span></dd>
+            </div>
+            <div>
+              <dt>Valor hecho</dt>
+              <dd><strong id="stat-earned">0,00 ₽</strong></dd>
+            </div>
+            <div>
+              <dt>Valor pendiente</dt>
+              <dd><strong id="stat-pending">21,02 ₽</strong></dd>
+            </div>
+          </dl>
+
+          <p class="overview-footnote">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 10.5v5M12 7.7v.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Los importes suman el pago indicado en cada tarea.
+          </p>
+        </section>
+      </section>
+
+      <section class="board shell" id="bitacora" aria-labelledby="board-title">
+        <header class="section-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>El tablero</p>
+            <h2 id="board-title">Tu bitácora de tareas</h2>
+          </div>
+          <p class="section-intro">
+            Cinco tareas, un solo lugar. Revisa el plan, prepara el informe y marca cada una cuando esté entregada.
+          </p>
+        </header>
+
+        <div class="toolbar" role="group" aria-label="Filtros y orden de las tareas">
+          <div class="filter-group" role="group" aria-label="Filtrar tareas por estado">
+            <button class="filter-button" type="button" data-filter="todas" aria-pressed="true">
+              Todas <span class="filter-count" data-count="todas">5</span>
+            </button>
+            <button class="filter-button" type="button" data-filter="seleccionada" aria-pressed="false">
+              Seleccionadas <span class="filter-count" data-count="seleccionada">5</span>
+            </button>
+            <button class="filter-button" type="button" data-filter="hecha" aria-pressed="false">
+              Hechas <span class="filter-count" data-count="hecha">0</span>
+            </button>
+          </div>
+          <div class="sort-group">
+            <label for="sort-order">Ordenar por pago</label>
+            <div class="select-wrap">
+              <select id="sort-order" name="sort-order">
+                <option value="pago-desc">Mayor pago primero</option>
+                <option value="pago-asc">Menor pago primero</option>
+              </select>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 9.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-row">
+          <p class="results-summary" id="results-summary" role="status" aria-live="polite">Cargando tareas…</p>
+          <button class="text-button" id="reset-view" type="button" hidden>Restablecer vista</button>
+        </div>
+
+        <div class="loading-state" id="loading-state" aria-hidden="true">
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+
+        <div class="task-grid" id="task-grid" aria-busy="true"></div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <span class="empty-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <rect x="8" y="10" width="26" height="30" rx="4" stroke="currentColor" stroke-width="2"/>
+              <path d="M15 18h12M15 24h8M15 30h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="35" cy="34" r="9" fill="#d9f65b" stroke="currentColor" stroke-width="2"/>
+              <path d="m31.5 34 2.4 2.4 4.5-4.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <p class="eyebrow">Sin resultados</p>
+          <h3 id="empty-title">Aquí todavía no hay nada.</h3>
+          <p id="empty-copy">Prueba con otro estado o vuelve a ver todas las tareas.</p>
+          <button class="button button-primary" id="empty-action" type="button">Ver todas las tareas</button>
+        </div>
+
+        <div class="empty-state empty-state-error" id="load-error" role="alert" hidden>
+          <span class="empty-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M24 8 42 39H6L24 8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M24 19v9M24 33.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <p class="eyebrow">Ups</p>
+          <h3>No se pudo abrir la bitácora.</h3>
+          <p>Comprueba que <code>data/tasks.json</code> está disponible y vuelve a intentarlo. Si abriste el archivo directamente, sirve la web con un servidor local.</p>
+          <button class="button button-primary" id="retry-load" type="button">Reintentar</button>
+        </div>
+      </section>
+
+      <section class="how shell" id="como-funciona" aria-labelledby="how-title">
+        <div class="how-grid">
+          <div class="how-intro">
+            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>El método</p>
+            <h2 id="how-title">Menos memoria,<br><em>más registro.</em></h2>
+            <p>Tres pasos sencillos para que ninguna tarea se quede a medias ni ninguna captura se pierda.</p>
+          </div>
+          <ol class="how-steps">
+            <li class="how-step">
+              <span class="how-step-number">01</span>
+              <h3>Elige y revisa</h3>
+              <p>Filtra por estado u ordena por pago. Cada tarjeta reúne el plan, los plazos y lo que debes entregar.</p>
+            </li>
+            <li class="how-step">
+              <span class="how-step-number">02</span>
+              <h3>Prepara la evidencia</h3>
+              <p>Abre el recurso y amplía la captura original para comprobar cada detalle antes de informar.</p>
+            </li>
+            <li class="how-step">
+              <span class="how-step-number">03</span>
+              <h3>Marca y respira</h3>
+              <p>Pulsa «Marcar como hecha». El avance queda guardado en este navegador, sin enviar nada a ningún servidor.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell">
+        <div class="footer-main">
+          <div class="footer-intro">
+            <a class="brand brand-light" href="#inicio" aria-label="SocPublic Registro, volver al inicio">
+              <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none">
+                  <path d="M9.5 7.25h9.75L22.75 10.75v14H9.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="M19.25 7.25v3.5h3.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="m12.75 18.25 2.25 2.25 4.5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="brand-copy">
+                <span class="brand-kicker">SocPublic</span>
+                <span class="brand-name">Registro</span>
+              </span>
+            </a>
+            <p>Bitácora personal de tareas SocPublic. El plan, la evidencia y el siguiente paso, siempre a mano.</p>
+          </div>
+          <nav class="footer-nav" aria-label="Enlaces del pie de página">
+            <a href="#bitacora">Tareas</a>
+            <a href="#como-funciona">Cómo funciona</a>
+            <a href="data/tasks.json" target="_blank" rel="noopener">Datos en JSON <span aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
+        <div class="footer-base">
+          <span>Edición personal · 2026</span>
+          <span class="footer-local"><i aria-hidden="true"></i>Avance local, sin servidores</span>
+          <a href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a>
+        </div>
+      </div>
+    </footer>
+
+    <dialog class="shot-dialog" id="shot-dialog" aria-labelledby="shot-dialog-title">
+      <div class="shot-panel">
+        <div class="shot-head">
+          <div>
+            <p class="eyebrow">Captura original</p>
+            <h2 id="shot-dialog-title">Tarea</h2>
+          </div>
+          <button class="icon-button" id="shot-close" type="button" aria-label="Cerrar captura">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="shot-scroll" role="region" aria-label="Captura ampliada" tabindex="0">
+          <img id="shot-image" alt="">
+        </div>
+        <div class="shot-foot">
+          <span id="shot-meta">N.º de tarea</span>
+          <a id="shot-link" href="#" target="_blank" rel="noopener noreferrer">Abrir recurso <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" hidden>
+      <span class="toast-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.2 4.2L19 6.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <p id="toast-message" role="status" aria-live="polite"></p>
+      <button class="toast-action" id="toast-action" type="button">Deshacer</button>
+      <button class="toast-close" id="toast-close" type="button" aria-label="Cerrar aviso">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <noscript>
+      <p class="noscript">Esta bitácora necesita JavaScript para mostrar las tareas y guardar tus avances.</p>
+    </noscript>
+  </body>
+</html>

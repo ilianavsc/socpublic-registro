@@ -1,0 +1,62 @@
+[
+  {
+    "id": "3032318",
+    "titulo": "Suscríbete al canal de Telegram",
+    "pago": "1,00 ₽",
+    "estado": "seleccionada",
+    "tiempo_informe": "3 horas",
+    "repeticion": "una vez cada 3 horas",
+    "enlace": "https://t.me/filosof_bogat",
+    "pasos": ["Suscribirse al canal", "Desplazarse lentamente por el feed", "Leer mensaje fijado", "Responder nombre del intercambio (5 intentos)"],
+    "informe": "Nombre del intercambio del mensaje fijado",
+    "imagen": "assets/tasks/3032318.png"
+  },
+  {
+    "id": "2943172",
+    "titulo": "Haz clic en el sitio web de Deep Ch",
+    "pago": "1,00 ₽",
+    "estado": "seleccionada",
+    "tiempo_informe": "1 hora",
+    "repeticion": "una vez al día",
+    "enlace": "https://deepseek-chat.ru/dipsik-ili-chat-gpt/",
+    "pasos": ["VPN EE.UU. o Países Bajos si estás en Rusia", "Ver web >50 s y clic en artículos", "Clic en banner no ruso", "Ver anuncio >50 s"],
+    "informe": "1. País/ciudad VPN 2. Enlace web origen 3. Enlace página anuncio",
+    "imagen": "assets/tasks/2943172.png"
+  },
+  {
+    "id": "3090986",
+    "titulo": "TG - Suscripción y todo lo demás",
+    "pago": "3,02 ₽",
+    "estado": "seleccionada",
+    "tiempo_informe": "5 minutos",
+    "repeticion": "una vez",
+    "enlace": "https://t.me/pro_ass2",
+    "pasos": ["Suscribirse", "Dar 5 reacciones positivas no consecutivas", "No darse de baja 1 año", "Responder pregunta (5 intentos)"],
+    "informe": "Respuesta: ¡Ese mismo canal sobre abogados y agentes inmobiliarios!",
+    "imagen": "assets/tasks/3090986.png"
+  },
+  {
+    "id": "2553644",
+    "titulo": "Mira videos de YouTube + suscríbete",
+    "pago": "1,00 ₽",
+    "estado": "seleccionada",
+    "tiempo_informe": "30 minutos",
+    "repeticion": "una vez cada 3 días",
+    "enlace": "https://www.youtube.com/",
+    "pasos": ["Buscar: canal de prueba de cámara", "Ver cualquier video + suscribirse", "Extras: 40 kopeks/video (máx 5/día), 80 kopeks/comentario (máx 1/día)"],
+    "informe": "Captura youtube.com/feed/history + enlace al canal + indicar si repite/videos extra/comentario",
+    "imagen": "assets/tasks/2553644.png"
+  },
+  {
+    "id": "2472355",
+    "titulo": "Agregar juego de STEAM a la lista de deseos (Reutilizable)",
+    "pago": "15,00 ₽",
+    "estado": "seleccionada",
+    "tiempo_informe": "6 horas",
+    "repeticion": "una vez cada 2 semanas",
+    "enlace": "https://www.twitch.tv/xop0",
+    "pasos": ["VPN fuera de CEI + captura 2ip.ru", "Cuenta Steam no-CEI", "Clic banner cuadrado pagoda en twitch", "Iniciar/cancelar descarga del juego", "Añadir a deseados en Steam y capturar"],
+    "informe": "Captura IP no-CEI + captura Steam no-CEI + captura juego en deseados/biblioteca con nombre de cuenta",
+    "imagen": "assets/tasks/2472355.png"
+  }
+]
