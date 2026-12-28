@@ -1,62 +1,222 @@
 [
   {
-    "id": "3032318",
-    "titulo": "Suscríbete al canal de Telegram",
-    "pago": "1,00 ₽",
+    "id": "2472355",
+    "titulo": "Agregar juego de STEAM a la lista de deseos (Reutilizable)",
+    "pago": "15,00 ₽",
     "estado": "seleccionada",
-    "tiempo_informe": "3 horas",
-    "repeticion": "una vez cada 3 horas",
-    "enlace": "https://t.me/filosof_bogat",
-    "pasos": ["Suscribirse al canal", "Desplazarse lentamente por el feed", "Leer mensaje fijado", "Responder nombre del intercambio (5 intentos)"],
-    "informe": "Nombre del intercambio del mensaje fijado",
-    "imagen": "assets/tasks/3032318.png"
-  },
-  {
-    "id": "2943172",
-    "titulo": "Haz clic en el sitio web de Deep Ch",
-    "pago": "1,00 ₽",
-    "estado": "seleccionada",
-    "tiempo_informe": "1 hora",
-    "repeticion": "una vez al día",
-    "enlace": "https://deepseek-chat.ru/dipsik-ili-chat-gpt/",
-    "pasos": ["VPN EE.UU. o Países Bajos si estás en Rusia", "Ver web >50 s y clic en artículos", "Clic en banner no ruso", "Ver anuncio >50 s"],
-    "informe": "1. País/ciudad VPN 2. Enlace web origen 3. Enlace página anuncio",
-    "imagen": "assets/tasks/2943172.png"
+    "prioridad": 1,
+    "tiempo_informe": "6 horas",
+    "repeticion": "una vez cada 2 semanas",
+    "enlace": "https://www.twitch.tv/xop0",
+    "pasos": ["VPN fuera de CEI + captura 2ip.ru", "Cuenta Steam no-CEI", "Clic banner cuadrado pagoda en twitch", "Iniciar/cancelar descarga del juego", "Añadir a deseados en Steam y capturar"],
+    "informe": "Captura IP no-CEI + captura Steam no-CEI + captura juego en deseados/biblioteca con nombre de cuenta",
+    "imagen": "assets/tasks/2472355.png",
+    "comprobaciones": [
+      {
+        "id": "captura-ip",
+        "tipo": "captura",
+        "etiqueta": "IP fuera de la CEI",
+        "ayuda": "Captura de 2ip.ru con una IP de un país permitido.",
+        "requerido": true
+      },
+      {
+        "id": "captura-steam",
+        "tipo": "captura",
+        "etiqueta": "Cuenta Steam no-CEI",
+        "ayuda": "Captura de la cuenta de Steam donde se vea que no pertenece a la CEI.",
+        "requerido": true
+      },
+      {
+        "id": "captura-deseados",
+        "tipo": "captura",
+        "etiqueta": "Juego en deseados o biblioteca",
+        "ayuda": "Captura del juego añadido con el nombre de tu cuenta visible.",
+        "requerido": true
+      },
+      {
+        "id": "url-steam",
+        "tipo": "url",
+        "etiqueta": "Enlace del juego o de tu perfil",
+        "marcador": "https://store.steampowered.com/...",
+        "ayuda": "Opcional. Guárdalo si quieres tener la referencia a mano.",
+        "requerido": false
+      },
+      {
+        "id": "respuesta-steam",
+        "tipo": "respuesta",
+        "etiqueta": "Cuenta y juego elegido",
+        "marcador": "Ej.: mi_usuario · Nombre del juego",
+        "ayuda": "Opcional. Te ayudará a recordar qué evidencia corresponde a esta tarea.",
+        "requerido": false
+      }
+    ]
   },
   {
     "id": "3090986",
     "titulo": "TG - Suscripción y todo lo demás",
     "pago": "3,02 ₽",
     "estado": "seleccionada",
+    "prioridad": 2,
     "tiempo_informe": "5 minutos",
     "repeticion": "una vez",
     "enlace": "https://t.me/pro_ass2",
     "pasos": ["Suscribirse", "Dar 5 reacciones positivas no consecutivas", "No darse de baja 1 año", "Responder pregunta (5 intentos)"],
     "informe": "Respuesta: ¡Ese mismo canal sobre abogados y agentes inmobiliarios!",
-    "imagen": "assets/tasks/3090986.png"
+    "imagen": "assets/tasks/3090986.png",
+    "comprobaciones": [
+      {
+        "id": "captura-reacciones",
+        "tipo": "captura",
+        "etiqueta": "Suscripción y reacciones",
+        "ayuda": "Opcional. Captura del canal suscrito y las cinco reacciones positivas.",
+        "requerido": false
+      },
+      {
+        "id": "url-canal",
+        "tipo": "url",
+        "etiqueta": "Enlace del canal",
+        "marcador": "https://t.me/pro_ass2",
+        "ayuda": "Opcional. Puedes pegar aquí el enlace que usaste.",
+        "requerido": false
+      },
+      {
+        "id": "respuesta-pregunta",
+        "tipo": "respuesta",
+        "etiqueta": "Respuesta a la pregunta del anunciante",
+        "marcador": "Escribe la respuesta exacta que vas a enviar...",
+        "ayuda": "La pregunta pide el nombre del canal. Respuesta esperada: «¡Ese mismo canal sobre abogados y agentes inmobiliarios!».",
+        "requerido": true
+      }
+    ]
+  },
+  {
+    "id": "3032318",
+    "titulo": "Suscríbete al canal de Telegram",
+    "pago": "1,00 ₽",
+    "estado": "seleccionada",
+    "prioridad": 3,
+    "tiempo_informe": "3 horas",
+    "repeticion": "una vez cada 3 horas",
+    "enlace": "https://t.me/filosof_bogat",
+    "pasos": ["Suscribirse al canal", "Desplazarse lentamente por el feed", "Leer mensaje fijado", "Responder nombre del intercambio (5 intentos)"],
+    "informe": "Nombre del intercambio del mensaje fijado",
+    "imagen": "assets/tasks/3032318.png",
+    "comprobaciones": [
+      {
+        "id": "captura-canal",
+        "tipo": "captura",
+        "etiqueta": "Suscripción al canal",
+        "ayuda": "Opcional. Captura de la suscripción y del mensaje fijado.",
+        "requerido": false
+      },
+      {
+        "id": "url-canal",
+        "tipo": "url",
+        "etiqueta": "Enlace del canal",
+        "marcador": "https://t.me/filosof_bogat",
+        "ayuda": "Opcional. Puedes guardar aquí el enlace que abriste.",
+        "requerido": false
+      },
+      {
+        "id": "respuesta-intercambio",
+        "tipo": "respuesta",
+        "etiqueta": "Nombre del intercambio",
+        "marcador": "Ej.: Nombre del intercambio",
+        "ayuda": "Escríbelo tal como aparece en el mensaje fijado.",
+        "requerido": true
+      }
+    ]
+  },
+  {
+    "id": "2943172",
+    "titulo": "Haz clic en el sitio web de Deep Ch",
+    "pago": "1,00 ₽",
+    "estado": "seleccionada",
+    "prioridad": 4,
+    "tiempo_informe": "1 hora",
+    "repeticion": "una vez al día",
+    "enlace": "https://deepseek-chat.ru/dipsik-ili-chat-gpt/",
+    "pasos": ["VPN EE.UU. o Países Bajos si estás en Rusia", "Ver web >50 s y clic en artículos", "Clic en banner no ruso", "Ver anuncio >50 s"],
+    "informe": "1. País/ciudad VPN 2. Enlace web origen 3. Enlace página anuncio",
+    "imagen": "assets/tasks/2943172.png",
+    "comprobaciones": [
+      {
+        "id": "captura-recorrido",
+        "tipo": "captura",
+        "etiqueta": "Recorrido por el sitio y el anuncio",
+        "ayuda": "Opcional. Captura de la web o de la página del anuncio.",
+        "requerido": false
+      },
+      {
+        "id": "url-origen",
+        "tipo": "url",
+        "etiqueta": "Enlace del sitio web de origen",
+        "marcador": "https://deepseek-chat.ru/dipsik-ili-chat-gpt/",
+        "ayuda": "Pega la URL desde la que accediste al anuncio.",
+        "requerido": true
+      },
+      {
+        "id": "url-anuncio",
+        "tipo": "url",
+        "etiqueta": "Enlace de la página del anuncio",
+        "marcador": "https://...",
+        "ayuda": "A poder ser, la página con información de contacto.",
+        "requerido": true
+      },
+      {
+        "id": "respuesta-vpn",
+        "tipo": "respuesta",
+        "etiqueta": "País y ciudad de la VPN",
+        "marcador": "Ej.: Países Bajos, Ámsterdam",
+        "ayuda": "Indica la ubicación que usaste para ver el sitio y el anuncio.",
+        "requerido": true
+      }
+    ]
   },
   {
     "id": "2553644",
     "titulo": "Mira videos de YouTube + suscríbete",
     "pago": "1,00 ₽",
     "estado": "seleccionada",
+    "prioridad": 5,
     "tiempo_informe": "30 minutos",
     "repeticion": "una vez cada 3 días",
     "enlace": "https://www.youtube.com/",
     "pasos": ["Buscar: canal de prueba de cámara", "Ver cualquier video + suscribirse", "Extras: 40 kopeks/video (máx 5/día), 80 kopeks/comentario (máx 1/día)"],
     "informe": "Captura youtube.com/feed/history + enlace al canal + indicar si repite/videos extra/comentario",
-    "imagen": "assets/tasks/2553644.png"
-  },
-  {
-    "id": "2472355",
-    "titulo": "Agregar juego de STEAM a la lista de deseos (Reutilizable)",
-    "pago": "15,00 ₽",
-    "estado": "seleccionada",
-    "tiempo_informe": "6 horas",
-    "repeticion": "una vez cada 2 semanas",
-    "enlace": "https://www.twitch.tv/xop0",
-    "pasos": ["VPN fuera de CEI + captura 2ip.ru", "Cuenta Steam no-CEI", "Clic banner cuadrado pagoda en twitch", "Iniciar/cancelar descarga del juego", "Añadir a deseados en Steam y capturar"],
-    "informe": "Captura IP no-CEI + captura Steam no-CEI + captura juego en deseados/biblioteca con nombre de cuenta",
-    "imagen": "assets/tasks/2472355.png"
+    "imagen": "assets/tasks/2553644.png",
+    "comprobaciones": [
+      {
+        "id": "captura-historial",
+        "tipo": "captura",
+        "etiqueta": "Historial de visualizaciones de YouTube",
+        "ayuda": "Sube la captura de youtube.com/feed/history.",
+        "requerido": true
+      },
+      {
+        "id": "url-canal",
+        "tipo": "url",
+        "etiqueta": "Enlace al canal",
+        "marcador": "https://www.youtube.com/@...",
+        "ayuda": "El canal que encontraste y al que te suscribiste.",
+        "requerido": true
+      },
+      {
+        "id": "url-historial",
+        "tipo": "url",
+        "etiqueta": "URL del historial",
+        "marcador": "https://www.youtube.com/feed/history",
+        "ayuda": "Opcional. La captura es la evidencia principal.",
+        "requerido": false
+      },
+      {
+        "id": "respuesta-youtube",
+        "tipo": "respuesta",
+        "etiqueta": "Repetición, videos extra y comentario",
+        "marcador": "Ej.: Primera vez · 2 videos extra · sin comentario",
+        "ayuda": "Indica si repites, cuántos videos adicionales viste y si dejaste un comentario.",
+        "requerido": true
+      }
+    ]
   }
 ]

@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
     <meta name="theme-color" content="#14231d">
-    <title>SocPublic Registro · Bitácora personal de tareas</title>
+    <title>SocPublic Registro · Checklist y bitácora de tareas</title>
     <meta
       name="description"
-      content="Bitácora personal de tareas SocPublic: estados, pagos, pasos, informe y capturas en un solo lugar."
+      content="Checklist ejecutable de tareas SocPublic: pasos, capturas, URL, respuestas, plazos y pagos en un solo lugar."
     />
-    <meta property="og:title" content="SocPublic Registro · Tus tareas, en orden">
+    <meta property="og:title" content="SocPublic Registro · Checklist ejecutable">
     <meta
       property="og:description"
-      content="Una bitácora personal para revisar pasos, preparar informes y guardar capturas de cada tarea SocPublic."
+      content="Marca cada paso, adjunta la evidencia y cierra tus tareas SocPublic en el orden correcto."
     />
     <meta property="og:type" content="website">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -43,7 +43,8 @@
         </a>
 
         <nav class="main-nav" aria-label="Navegación principal">
-          <a href="#bitacora">Bitácora</a>
+          <a href="#checklist">Checklist</a>
+          <a href="#bitacora">Tareas</a>
           <a href="#como-funciona">Cómo funciona</a>
         </nav>
 
@@ -61,15 +62,15 @@
     <main id="contenido">
       <section class="hero shell" id="inicio" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow hero-eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Bitácora personal · Vol. 01</p>
+          <p class="eyebrow hero-eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Checklist personal · Vol. 01</p>
           <h1 id="hero-title">Tus tareas,<br><span class="marker">en orden.</span></h1>
           <p class="hero-lead">
-            Una bitácora personal para saber <strong>qué hacer</strong>, <strong>qué informar</strong> y
-            <strong>dónde está la captura</strong>. Sin hojas sueltas ni dudas antes de entregar.
+            Un checklist ejecutable para saber <strong>qué hacer</strong>, <strong>qué comprobar</strong> y
+            <strong>qué evidencia adjuntar</strong>. Marca cada paso, completa la comprobación y cierra la tarea.
           </p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#bitacora">
-              Explorar tareas
+            <a class="button button-primary" href="#checklist">
+              Abrir checklist
               <span class="button-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5v15m0 0 6-6m-6 6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
@@ -81,7 +82,7 @@
               <rect x="5" y="10" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
               <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
             </svg>
-            Tus avances se guardan solo en este navegador.
+            Tus pasos, comprobaciones y capturas se guardan solo en este navegador.
           </p>
         </div>
 
@@ -104,7 +105,7 @@
             <div class="progress-copy">
               <p class="progress-kicker">Tareas completadas</p>
               <p class="progress-title" id="progress-title">Todo listo para empezar.</p>
-              <p class="progress-detail" id="progress-detail">Elige una tarea, revisa sus pasos y marca cuando esté entregada.</p>
+              <p class="progress-detail" id="progress-detail">Empieza por la tarea 01: #2472355.</p>
             </div>
           </div>
 
@@ -132,14 +133,49 @@
         </section>
       </section>
 
+      <section class="runbook shell" id="checklist" aria-labelledby="checklist-title" hidden>
+        <header class="section-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Checklist ejecutable</p>
+            <h2 id="checklist-title">El plan, <em>paso a paso.</em></h2>
+          </div>
+          <p class="section-intro">
+            Cinco tareas en el orden acordado. Marca cada paso, adjunta tu evidencia y cierra cada tarea solo cuando la comprobación esté completa.
+          </p>
+        </header>
+
+        <div class="runbook-console">
+          <button class="runbook-next" id="next-run" type="button">
+            <span class="runbook-kicker" id="next-run-kicker">Siguiente en la ruta</span>
+            <span class="runbook-next-title" id="next-run-title">Cargando checklist…</span>
+            <span class="runbook-next-meta" id="next-run-meta"></span>
+            <span class="runbook-next-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5v15m0 0 6-6m-6 6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </button>
+          <div class="runbook-counter">
+            <div class="runbook-counter-top">
+              <span class="runbook-counter-label">Ruta completada</span>
+              <span class="runbook-counter-value"><strong id="runbook-done-count">0</strong><span>/ <span id="runbook-total-count">5</span></span></span>
+            </div>
+            <div class="runbook-meter" id="runbook-meter" role="progressbar" aria-label="Progreso de la ruta de ejecución" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+              <span id="runbook-meter-fill"></span>
+            </div>
+            <p class="runbook-counter-note" id="runbook-note">Las tareas se cierran de una en una.</p>
+          </div>
+        </div>
+
+        <ol class="runbook-list" id="runbook-list" aria-label="Tareas en orden de ejecución"></ol>
+      </section>
+
       <section class="board shell" id="bitacora" aria-labelledby="board-title">
         <header class="section-heading">
           <div>
-            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>El tablero</p>
+            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>La biblioteca</p>
             <h2 id="board-title">Tu bitácora de tareas</h2>
           </div>
           <p class="section-intro">
-            Cinco tareas, un solo lugar. Revisa el plan, prepara el informe y marca cada una cuando esté entregada.
+            La referencia completa de cada tarea: pasos, informe y captura original. Filtra por estado u ordena por pago.
           </p>
         </header>
 
@@ -213,23 +249,23 @@
           <div class="how-intro">
             <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>El método</p>
             <h2 id="how-title">Menos memoria,<br><em>más registro.</em></h2>
-            <p>Tres pasos sencillos para que ninguna tarea se quede a medias ni ninguna captura se pierda.</p>
+            <p>Tres gestos para que cada tarea quede cerrada con su evidencia y ninguna captura se pierda.</p>
           </div>
           <ol class="how-steps">
             <li class="how-step">
               <span class="how-step-number">01</span>
-              <h3>Elige y revisa</h3>
-              <p>Filtra por estado u ordena por pago. Cada tarjeta reúne el plan, los plazos y lo que debes entregar.</p>
+              <h3>Consulta y prepara</h3>
+              <p>Abre el checklist y revisa la captura de referencia. Cada tarea indica su plazo y lo que hay que entregar.</p>
             </li>
             <li class="how-step">
               <span class="how-step-number">02</span>
-              <h3>Prepara la evidencia</h3>
-              <p>Abre el recurso y amplía la captura original para comprobar cada detalle antes de informar.</p>
+              <h3>Marca y adjunta</h3>
+              <p>Marca cada paso, pega los enlaces y respuestas necesarios y adjunta las capturas que pide el anunciante.</p>
             </li>
             <li class="how-step">
               <span class="how-step-number">03</span>
-              <h3>Marca y respira</h3>
-              <p>Pulsa «Marcar como hecha». El avance queda guardado en este navegador, sin enviar nada a ningún servidor.</p>
+              <h3>Comprueba y cierra</h3>
+              <p>Con los pasos y las comprobaciones obligatorias completos se activa «Marcar como hecha». Todo queda en este navegador.</p>
             </li>
           </ol>
         </div>
@@ -253,9 +289,10 @@
                 <span class="brand-name">Registro</span>
               </span>
             </a>
-            <p>Bitácora personal de tareas SocPublic. El plan, la evidencia y el siguiente paso, siempre a mano.</p>
+            <p>Bitácora personal de tareas SocPublic. El checklist, la evidencia y el siguiente paso, siempre a mano.</p>
           </div>
           <nav class="footer-nav" aria-label="Enlaces del pie de página">
+            <a href="#checklist">Checklist</a>
             <a href="#bitacora">Tareas</a>
             <a href="#como-funciona">Cómo funciona</a>
             <a href="data/tasks.json" target="_blank" rel="noopener">Datos en JSON <span aria-hidden="true">↗</span></a>
@@ -263,7 +300,7 @@
         </div>
         <div class="footer-base">
           <span>Edición personal · 2026</span>
-          <span class="footer-local"><i aria-hidden="true"></i>Avance local, sin servidores</span>
+          <span class="footer-local"><i aria-hidden="true"></i>Avance y capturas locales, sin servidores</span>
           <a href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a>
         </div>
       </div>
@@ -273,7 +310,7 @@
       <div class="shot-panel">
         <div class="shot-head">
           <div>
-            <p class="eyebrow">Captura original</p>
+            <p class="eyebrow" id="shot-eyebrow">Captura original</p>
             <h2 id="shot-dialog-title">Tarea</h2>
           </div>
           <button class="icon-button" id="shot-close" type="button" aria-label="Cerrar captura">
@@ -302,7 +339,7 @@
     </div>
 
     <noscript>
-      <p class="noscript">Esta bitácora necesita JavaScript para mostrar las tareas y guardar tus avances.</p>
+      <p class="noscript">Esta bitácora necesita JavaScript para mostrar el checklist y guardar tus avances.</p>
     </noscript>
   </body>
 </html>

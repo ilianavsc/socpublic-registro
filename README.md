@@ -1,21 +1,25 @@
 # SocPublic Registro
 
-Bitácora personal de tareas SocPublic: una página estática, sin build ni dependencias de servidor, para revisar el estado, el pago, los plazos, los pasos, el informe y la captura de cada tarea.
+Bitácora personal y checklist ejecutable de tareas SocPublic: una página estática, sin build ni servidor propio, para seguir la ruta de trabajo, marcar pasos, adjuntar evidencias y cerrar cada tarea solo cuando la comprobación esté completa.
 
 **URL pública:** <https://ilianavsc.github.io/socpublic-registro/>
 
 ## Qué incluye
 
-- Vista de tarjetas con las 5 tareas iniciales.
-- Filtro por estado: todas, seleccionadas y hechas.
-- Orden por pago: de mayor a menor o de menor a mayor.
-- Resumen en vivo de tareas completadas, valor hecho y valor pendiente.
-- Botón «Marcar como hecha» en cada tarjeta y opción para reabrir la tarea.
-- Aviso con opción de deshacer después de cada cambio.
-- Visor ampliado de las capturas originales, con cierre por Escape, botón o fondo.
-- Persistencia del avance en `localStorage` (clave `socpublic-registro:estado:v1`) y sincronización entre pestañas.
-- Diseño adaptable a escritorio, tableta y móvil; foco visible, etiquetas semánticas y soporte para movimiento reducido.
-- Fuentes autoalojadas: la página no depende de CDN, rastreadores ni peticiones a terceros.
+- **Checklist ejecutable en orden de prioridad**: `#2472355` STEAM → `#3090986` TG todo lo demás → `#3032318` TG canal → `#2943172` Deep Ch → `#2553644` YouTube.
+- **Pasos marcables** para cada tarea. El progreso se actualiza en vivo y se conserva.
+- **Comprobaciones de entrega** con tres tipos de campo:
+  - `captura`: sube una imagen como evidencia (se previsualiza y se puede ampliar, cambiar o quitar).
+  - `url`: enlace validado; si omites el protocolo, se completa con `https://`.
+  - `respuesta`: texto para pegar la respuesta que vas a enviar.
+- **Cierre bloqueado**: «Marcar como hecha» solo se activa cuando todos los pasos y todas las comprobaciones obligatorias están completos. Los campos opcionales no bloquean.
+- Al cerrar una tarea se abre automáticamente la siguiente de la ruta. También puedes reabrir una tarea hecha conservando su checklist y sus evidencias.
+- **Deshacer** inmediatamente después de cerrar o reabrir una tarea.
+- **Biblioteca de referencia**: las 5 tarjetas con ID, título, pago, plazos, repetición, pasos, informe, captura original y enlace al recurso. Filtro por estado (todas, seleccionadas, hechas), orden por pago y restablecer vista.
+- **Resumen en vivo**: tareas hechas, importes, próximo paso, progreso y visor de capturas.
+- **Todo local**: estados, checklist, respuestas y capturas se guardan en este navegador. No hay backend, cuentas, analítica ni peticiones a terceros.
+- Diseño adaptable a escritorio, tableta y móvil; foco visible, teclado, etiquetas semánticas, avisos accesibles y respeto por `prefers-reduced-motion`.
+- Fuentes autoalojadas (sin CDN): Fraunces, DM Sans y JetBrains Mono.
 
 ## Estructura
 
@@ -23,46 +27,95 @@ Bitácora personal de tareas SocPublic: una página estática, sin build ni depe
 .
 ├── index.html                 # Estructura y contenido accesible
 ├── styles.css                 # Diseño, animaciones y adaptación
-├── app.js                     # Carga de JSON, estado, filtros, visor y localStorage
+├── app.js                     # Checklist, estados, evidencias, filtros y visor
 ├── data/
-│   └── tasks.json             # Fuente de verdad de las tareas
+│   └── tasks.json             # Fuente de verdad de las tareas y comprobaciones
 ├── assets/
 │   ├── favicon.svg
 │   ├── fonts/                 # Fuentes WOFF2 y licencias OFL
 │   └── tasks/
+│       ├── 2472355.png
+│       ├── 3090986.png
 │       ├── 3032318.png
 │       ├── 2943172.png
-│       ├── 3090986.png
-│       ├── 2553644.png
-│       └── 2472355.png
+│       └── 2553644.png
 ├── .nojekyll
 └── README.md
 ```
 
 ## Actualizar las tareas
 
-Edita [`data/tasks.json`](data/tasks.json). Cada tarea usa este formato:
+Edita [`data/tasks.json`](data/tasks.json). Cada tarea tiene este formato:
 
 ```json
 {
-  "id": "3032318",
-  "titulo": "Suscríbete al canal de Telegram",
-  "pago": "1,00 ₽",
+  "id": "2472355",
+  "titulo": "Agregar juego de STEAM a la lista de deseos (Reutilizable)",
+  "pago": "15,00 ₽",
   "estado": "seleccionada",
-  "tiempo_informe": "3 horas",
-  "repeticion": "una vez cada 3 horas",
-  "enlace": "https://t.me/filosof_bogat",
-  "pasos": ["Suscribirse al canal"],
-  "informe": "Nombre del intercambio del mensaje fijado",
-  "imagen": "assets/tasks/3032318.png"
+  "prioridad": 1,
+  "tiempo_informe": "6 horas",
+  "repeticion": "una vez cada 2 semanas",
+  "enlace": "https://www.twitch.tv/xop0",
+  "pasos": ["VPN fuera de CEI + captura 2ip.ru", "..."],
+  "informe": "Captura IP no-CEI + captura Steam no-CEI + captura juego...",
+  "imagen": "assets/tasks/2472355.png",
+  "comprobaciones": [
+    {
+      "id": "captura-ip",
+      "tipo": "captura",
+      "etiqueta": "IP fuera de la CEI",
+      "ayuda": "Captura de 2ip.ru con una IP de un país permitido.",
+      "requerido": true
+    },
+    {
+      "id": "url-steam",
+      "tipo": "url",
+      "etiqueta": "Enlace del juego o de tu perfil",
+      "marcador": "https://store.steampowered.com/...",
+      "ayuda": "Opcional. Guárdalo si quieres tener la referencia a mano.",
+      "requerido": false
+    },
+    {
+      "id": "respuesta-steam",
+      "tipo": "respuesta",
+      "etiqueta": "Cuenta y juego elegido",
+      "marcador": "Ej.: mi_usuario · Nombre del juego",
+      "requerido": false
+    }
+  ]
 }
 ```
 
+Reglas:
+
+- `prioridad` define el orden del checklist y de la consola «Siguiente en la ruta» (menor primero). Los IDs deben ser únicos.
 - `estado` admite `seleccionada` o `hecha` como valor inicial. Lo guardado en el navegador tiene prioridad.
-- El orden por pago se calcula a partir del número de `pago`; el símbolo `₽` se muestra tal cual.
-- Para añadir una tarea, crea su captura en `assets/tasks/<id>.png` y actualiza `imagen`.
-- Si añades una captura con otras dimensiones, actualiza también `IMAGE_SIZES` en `app.js` para reservar bien el espacio; no es obligatorio para que funcione.
-- Los identificadores deben ser únicos. El resto de campos de texto se inserta con `textContent`, nunca como HTML.
+- `comprobaciones` es una lista de campos con `id` único dentro de la tarea, `tipo` (`captura`, `url` o `respuesta`), `etiqueta`, `requerido` y, opcionalmente, `ayuda` y `marcador` (placeholder).
+- Las capturas se guardan en **IndexedDB**, no en `localStorage`. Cada archivo debe ser una imagen de hasta 12 MB.
+- Las URL aceptan `http://` o `https://`. Al salir del campo se normaliza un dominio sin protocolo añadiendo `https://`; una URL inválida se marca y bloquea el cierre si es obligatoria.
+- Los campos `opcional` se pueden rellenar o dejar vacíos; no bloquean «Marcar como hecha».
+- Para añadir una tarea, crea su captura de referencia en `assets/tasks/<id>.png` y actualiza `imagen`. Si cambias las dimensiones, ajusta `IMAGE_SIZES` en `app.js` (no es obligatorio para que funcione).
+- Si una tarea antigua pasó a `hecha` sin checklist, se puede reabrir; a partir de ahí el cierre vuelve a exigir la comprobación.
+
+## Dónde se guarda el avance
+
+| Dato | Almacén | Clave |
+| --- | --- | --- |
+| Estado de cada tarea | `localStorage` | `socpublic-registro:estado:v1` |
+| Pasos y campos de texto | `localStorage` | `socpublic-registro:checklist:v1` |
+| Capturas adjuntas | IndexedDB | Base `socpublic-registro:evidencias:v1`, almacén `capturas` |
+
+Nada de esto se envía a GitHub ni a otro servidor: vive solo en el perfil del navegador que uses. Los cambios de estado y del checklist se sincronizan entre pestañas abiertas; las capturas adjuntas se leen del almacén local al cargar.
+
+Para borrar todo el avance manualmente, abre la consola del navegador:
+
+```js
+localStorage.removeItem("socpublic-registro:estado:v1");
+localStorage.removeItem("socpublic-registro:checklist:v1");
+indexedDB.deleteDatabase("socpublic-registro:evidencias:v1");
+location.reload();
+```
 
 ## Probar en local
 
@@ -73,13 +126,6 @@ python -m http.server 8765 --bind 127.0.0.1
 ```
 
 Después abre <http://127.0.0.1:8765/>.
-
-Para comprobar la persistencia: marca una tarea como hecha, recarga la página y verifica que sigue marcada. Para borrar todo el avance manualmente desde la consola del navegador:
-
-```js
-localStorage.removeItem("socpublic-registro:estado:v1");
-location.reload();
-```
 
 ## Publicación
 

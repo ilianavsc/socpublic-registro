@@ -2,7 +2,12 @@
   "use strict";
 
   const DATA_URL = "data/tasks.json";
-  const STORAGE_KEY = "socpublic-registro:estado:v1";
+  const ESTADO_KEY = "socpublic-registro:estado:v1";
+  const CHECKLIST_KEY = "socpublic-registro:checklist:v1";
+  const EVIDENCE_DB_NAME = "socpublic-registro:evidencias:v1";
+  const EVIDENCE_STORE = "capturas";
+  const MAX_EVIDENCE_BYTES = 12 * 1024 * 1024;
+
   const STATUS = Object.freeze({
     SELECTED: "seleccionada",
     DONE: "hecha",
@@ -10,6 +15,11 @@
   const STATUS_LABEL = Object.freeze({
     seleccionada: "Seleccionada",
     hecha: "Hecha",
+  });
+  const FIELD_KINDS = Object.freeze({
+    captura: { label: "Captura", icon: "camera" },
+    url: { label: "URL", icon: "link" },
+    respuesta: { label: "Respuesta", icon: "message" },
   });
   const SORT_COPY = Object.freeze({
     "pago-desc": "de mayor a menor pago",
@@ -19,11 +29,11 @@
 
   // Dimensiones de las capturas para reservar su espacio antes de que carguen.
   const IMAGE_SIZES = Object.freeze({
+    "2472355": [1176, 1384],
+    "3090986": [1173, 1062],
     "3032318": [1181, 1069],
     "2943172": [1180, 1189],
-    "3090986": [1173, 1062],
     "2553644": [1182, 1243],
-    "2472355": [1176, 1384],
   });
 
   const ICONS = {
@@ -39,6 +49,20 @@
       '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.5 7h10M8.5 12h10M8.5 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="5" cy="7" r="1.1" fill="currentColor"/><circle cx="5" cy="12" r="1.1" fill="currentColor"/><circle cx="5" cy="17" r="1.1" fill="currentColor"/></svg>',
     report:
       '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5.5" y="4.5" width="13" height="16" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M9 9.5h6M9 13h6M9 16.5h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    camera:
+      '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 8.5h3l1.4-2h6.2l1.4 2h3a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5V10a1.5 1.5 0 0 1 1.5-1.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12.5" cy="13.5" r="3.2" stroke="currentColor" stroke-width="1.7"/></svg>',
+    link:
+      '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10.2 13.8a4 4 0 0 0 5.7 0l2.5-2.5a4 4 0 0 0-5.7-5.7l-1.2 1.2M13.8 10.2a4 4 0 0 0-5.7 0l-2.5 2.5a4 4 0 0 0 5.7 5.7l1.2-1.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    message:
+      '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.5 6.5h13A1.5 1.5 0 0 1 20 8v7a1.5 1.5 0 0 1-1.5 1.5H11l-4.5 3v-3h-1A1.5 1.5 0 0 1 4 15V8a1.5 1.5 0 0 1 1.5-1.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.2 10.3h7.6M8.2 13.2h4.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    upload:
+      '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.5V5m0 0L8 9m4-4 4 4M5 15.5v2A1.5 1.5 0 0 0 6.5 19h11a1.5 1.5 0 0 0 1.5-1.5v-2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    image:
+      '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="10" r="1.4" fill="currentColor"/><path d="m5.5 17 4.4-4.1 3 2.7 2.2-2 3.4 3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    checkCircle:
+      '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="m8.3 12.2 2.5 2.5 4.9-5.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    chevron:
+      '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 9.5 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
 
   const dom = {
@@ -63,7 +87,20 @@
     statDone: document.getElementById("stat-done"),
     statEarned: document.getElementById("stat-earned"),
     statPending: document.getElementById("stat-pending"),
+    runbook: document.getElementById("checklist"),
+    runbookList: document.getElementById("runbook-list"),
+    runbookConsole: document.querySelector(".runbook-console"),
+    nextRun: document.getElementById("next-run"),
+    nextRunKicker: document.getElementById("next-run-kicker"),
+    nextRunTitle: document.getElementById("next-run-title"),
+    nextRunMeta: document.getElementById("next-run-meta"),
+    runbookDone: document.getElementById("runbook-done-count"),
+    runbookTotal: document.getElementById("runbook-total-count"),
+    runbookMeter: document.getElementById("runbook-meter"),
+    runbookMeterFill: document.getElementById("runbook-meter-fill"),
+    runbookNote: document.getElementById("runbook-note"),
     dialog: document.getElementById("shot-dialog"),
+    dialogEyebrow: document.getElementById("shot-eyebrow"),
     dialogTitle: document.getElementById("shot-dialog-title"),
     dialogImage: document.getElementById("shot-image"),
     dialogMeta: document.getElementById("shot-meta"),
@@ -79,6 +116,8 @@
   const state = {
     tasks: [],
     statuses: new Map(),
+    checklists: new Map(),
+    evidence: new Map(),
     filter: "todas",
     sort: "pago-desc",
     loaded: false,
@@ -94,6 +133,7 @@
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
+  const sizeFormatter = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
 
   function createElement(tag, attributes = {}, ...children) {
     const node = document.createElement(tag);
@@ -123,6 +163,14 @@
     return template.content.firstElementChild;
   }
 
+  function replaceButtonIcon(button, iconName) {
+    if (button.dataset.icon === iconName) return;
+    const oldIcon = button.querySelector("svg");
+    if (oldIcon) oldIcon.replaceWith(createIcon(iconName));
+    else button.prepend(createIcon(iconName));
+    button.dataset.icon = iconName;
+  }
+
   function parseRub(value) {
     let clean = String(value).replace(/\s/g, "").replace(/[^\d,.-]/g, "");
     if (clean.includes(",") && clean.includes(".")) {
@@ -138,6 +186,13 @@
     return `${rubFormatter.format(amount)} ₽`;
   }
 
+  function formatFileSize(bytes) {
+    if (!Number.isFinite(bytes)) return "";
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    return `${sizeFormatter.format(bytes / (1024 * 1024))} MB`;
+  }
+
   function safeHttpUrl(value) {
     if (typeof value !== "string" || value.trim() === "") return null;
     try {
@@ -148,8 +203,42 @@
     }
   }
 
+  function normalizeUserUrl(value) {
+    let candidate = String(value).trim();
+    if (!candidate) return null;
+    if (!/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(candidate)) candidate = `https://${candidate}`;
+    try {
+      const url = new URL(candidate);
+      if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+      if (!url.hostname.includes(".")) return null;
+      return url.href;
+    } catch {
+      return null;
+    }
+  }
+
   function normalizeStatus(value) {
     return value === STATUS.DONE ? STATUS.DONE : STATUS.SELECTED;
+  }
+
+  function sanitizeId(value) {
+    return String(value).replace(/[^a-zA-Z0-9_-]/g, "-");
+  }
+
+  function evidenceKey(taskId, fieldId) {
+    return `${taskId}::${fieldId}`;
+  }
+
+  function fieldInputId(task, field) {
+    return `check-${sanitizeId(task.id)}-${sanitizeId(field.id)}`;
+  }
+
+  function fieldHelpId(task, field) {
+    return `help-${sanitizeId(task.id)}-${sanitizeId(field.id)}`;
+  }
+
+  function fieldErrorId(task, field) {
+    return `error-${sanitizeId(task.id)}-${sanitizeId(field.id)}`;
   }
 
   function normalizeTasks(payload) {
@@ -189,17 +278,51 @@
         throw new TypeError(`El campo "pasos" de la tarea ${id} debe ser una lista.`);
       }
 
+      const rawChecks = raw.comprobaciones === null || raw.comprobaciones === undefined ? [] : raw.comprobaciones;
+      if (!Array.isArray(rawChecks)) {
+        throw new TypeError(`El campo "comprobaciones" de la tarea ${id} debe ser una lista.`);
+      }
+
+      const checkIds = new Set();
+      const comprobaciones = rawChecks.map((check, checkIndex) => {
+        if (!check || typeof check !== "object" || Array.isArray(check)) {
+          throw new TypeError(`La comprobación ${checkIndex + 1} de la tarea ${id} no es válida.`);
+        }
+        const checkId = check.id === null || check.id === undefined ? "" : String(check.id).trim();
+        if (!checkId) throw new TypeError(`La comprobación ${checkIndex + 1} de la tarea ${id} no tiene id.`);
+        if (checkIds.has(checkId)) {
+          throw new TypeError(`La comprobación ${checkId} está repetida en la tarea ${id}.`);
+        }
+        checkIds.add(checkId);
+        if (!Object.hasOwn(FIELD_KINDS, check.tipo)) {
+          throw new TypeError(`La comprobación ${checkId} de la tarea ${id} tiene un tipo no admitido.`);
+        }
+        return {
+          id: checkId,
+          tipo: check.tipo,
+          etiqueta: check.etiqueta ? String(check.etiqueta) : "Comprobación",
+          ayuda: check.ayuda ? String(check.ayuda) : "",
+          marcador: check.marcador ? String(check.marcador) : "",
+          requerido: Boolean(check.requerido),
+        };
+      });
+
+      const rawPriority = Number(raw.prioridad);
+      const prioridad = Number.isInteger(rawPriority) && rawPriority > 0 ? rawPriority : index + 1;
+
       return {
         id,
         titulo: String(raw.titulo),
         pago: String(raw.pago),
         estado: normalizeStatus(raw.estado),
+        prioridad,
         tiempoInforme: String(raw.tiempo_informe),
         repeticion: String(raw.repeticion),
         enlace: String(raw.enlace),
         pasos: raw.pasos.map(String),
         informe: String(raw.informe),
         imagen: String(raw.imagen),
+        comprobaciones,
         pagoNumerico: parseRub(raw.pago),
         orden: index,
       };
@@ -215,20 +338,24 @@
     return clean;
   }
 
-  function readStoredStatuses() {
+  function readStoredJson(key) {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      return raw ? normalizeStoredStatuses(JSON.parse(raw)) : {};
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return null;
+      return JSON.parse(raw);
     } catch (error) {
-      console.warn("No se pudo leer el avance guardado.", error);
-      return {};
+      console.warn(`No se pudo leer ${key}.`, error);
+      return null;
     }
+  }
+
+  function readStoredStatuses() {
+    return normalizeStoredStatuses(readStoredJson(ESTADO_KEY));
   }
 
   function persistStatuses() {
     try {
-      const snapshot = Object.fromEntries(state.statuses);
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+      window.localStorage.setItem(ESTADO_KEY, JSON.stringify(Object.fromEntries(state.statuses)));
       return true;
     } catch (error) {
       console.warn("No se pudo guardar el avance en localStorage.", error);
@@ -236,15 +363,248 @@
     }
   }
 
+  function emptyChecklist(task) {
+    return {
+      pasos: task.pasos.map(() => false),
+      campos: {},
+    };
+  }
+
+  function normalizeStoredChecklists(value, tasks) {
+    const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    const result = new Map();
+
+    for (const task of tasks) {
+      const saved = source[task.id] && typeof source[task.id] === "object" ? source[task.id] : {};
+      const savedSteps = Array.isArray(saved.pasos) ? saved.pasos : [];
+      const savedFields = saved.campos && typeof saved.campos === "object" ? saved.campos : {};
+      const campos = {};
+
+      for (const field of task.comprobaciones) {
+        if (field.tipo !== "captura" && typeof savedFields[field.id] === "string") {
+          campos[field.id] = savedFields[field.id];
+        }
+      }
+
+      result.set(task.id, {
+        pasos: task.pasos.map((_, index) => Boolean(savedSteps[index])),
+        campos,
+      });
+    }
+
+    return result;
+  }
+
+  function readStoredChecklists(tasks) {
+    return normalizeStoredChecklists(readStoredJson(CHECKLIST_KEY), tasks);
+  }
+
+  function persistChecklists() {
+    try {
+      const snapshot = {};
+      for (const task of state.tasks) {
+        const checklist = state.checklists.get(task.id) || emptyChecklist(task);
+        snapshot[task.id] = {
+          pasos: checklist.pasos,
+          campos: { ...checklist.campos },
+        };
+      }
+      window.localStorage.setItem(CHECKLIST_KEY, JSON.stringify(snapshot));
+      return true;
+    } catch (error) {
+      console.warn("No se pudo guardar el checklist en localStorage.", error);
+      return false;
+    }
+  }
+
+  // Capturas de evidencia: IndexedDB (los archivos no caben bien en localStorage).
+  let evidenceDbPromise = null;
+
+  function openEvidenceDb() {
+    if (!("indexedDB" in window)) return Promise.resolve(null);
+    if (!evidenceDbPromise) {
+      evidenceDbPromise = new Promise((resolve) => {
+        try {
+          const request = window.indexedDB.open(EVIDENCE_DB_NAME, 1);
+          request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains(EVIDENCE_STORE)) {
+              db.createObjectStore(EVIDENCE_STORE, { keyPath: "key" });
+            }
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => {
+            console.warn("No se pudo abrir IndexedDB para las capturas.", request.error);
+            resolve(null);
+          };
+          request.onblocked = () => resolve(null);
+        } catch (error) {
+          console.warn("IndexedDB no está disponible.", error);
+          resolve(null);
+        }
+      });
+    }
+    return evidenceDbPromise;
+  }
+
+  async function loadEvidence() {
+    const db = await openEvidenceDb();
+    if (!db) return new Map();
+    try {
+      const records = await new Promise((resolve, reject) => {
+        const transaction = db.transaction(EVIDENCE_STORE, "readonly");
+        const request = transaction.objectStore(EVIDENCE_STORE).getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      return new Map(records.filter((record) => record && record.key).map((record) => [record.key, record]));
+    } catch (error) {
+      console.warn("No se pudieron leer las capturas guardadas.", error);
+      return new Map();
+    }
+  }
+
+  async function putEvidence(record) {
+    const db = await openEvidenceDb();
+    if (!db) return false;
+    try {
+      await new Promise((resolve, reject) => {
+        const transaction = db.transaction(EVIDENCE_STORE, "readwrite");
+        transaction.objectStore(EVIDENCE_STORE).put(record);
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error);
+      });
+      return true;
+    } catch (error) {
+      console.warn("No se pudo guardar la captura en IndexedDB.", error);
+      return false;
+    }
+  }
+
+  async function deleteEvidence(key) {
+    const db = await openEvidenceDb();
+    if (!db) return false;
+    try {
+      await new Promise((resolve, reject) => {
+        const transaction = db.transaction(EVIDENCE_STORE, "readwrite");
+        transaction.objectStore(EVIDENCE_STORE).delete(key);
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error);
+      });
+      return true;
+    } catch (error) {
+      console.warn("No se pudo eliminar la captura de IndexedDB.", error);
+      return false;
+    }
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error || new Error("No se pudo leer el archivo."));
+      reader.readAsDataURL(file);
+    });
+  }
+
   function getTask(id) {
     return state.tasks.find((task) => task.id === id) || null;
+  }
+
+  function getRunTasks() {
+    return [...state.tasks].sort((a, b) => a.prioridad - b.prioridad || a.orden - b.orden);
+  }
+
+  function getNextTask() {
+    return getRunTasks().find((task) => state.statuses.get(task.id) !== STATUS.DONE) || null;
+  }
+
+  function getChecklist(taskId) {
+    let checklist = state.checklists.get(taskId);
+    if (!checklist) {
+      const task = getTask(taskId);
+      checklist = task ? emptyChecklist(task) : { pasos: [], campos: {} };
+      state.checklists.set(taskId, checklist);
+    }
+    return checklist;
+  }
+
+  function getFieldValue(taskId, fieldId) {
+    return (getChecklist(taskId).campos[fieldId] ?? "").toString();
+  }
+
+  function setFieldValue(taskId, fieldId, value) {
+    getChecklist(taskId).campos[fieldId] = value;
+  }
+
+  function getFieldStatus(task, field) {
+    if (field.tipo === "captura") {
+      const present = state.evidence.has(evidenceKey(task.id, field.id));
+      return { complete: present, invalid: false };
+    }
+
+    const value = getFieldValue(task.id, field.id).trim();
+    if (!value) return { complete: false, invalid: false };
+
+    if (field.tipo === "url") {
+      const valid = Boolean(normalizeUserUrl(value));
+      return { complete: valid, invalid: !valid };
+    }
+
+    return { complete: true, invalid: false };
+  }
+
+  function getTaskProgress(task) {
+    const checklist = getChecklist(task.id);
+    const stepsTotal = task.pasos.length;
+    const stepsDone = checklist.pasos.filter(Boolean).length;
+    const requiredFields = task.comprobaciones.filter((field) => field.requerido);
+    const requiredDone = requiredFields.filter((field) => getFieldStatus(task, field).complete).length;
+    const anyFieldProgress = task.comprobaciones.some((field) => {
+      if (field.tipo === "captura") return state.evidence.has(evidenceKey(task.id, field.id));
+      return getFieldValue(task.id, field.id).trim() !== "";
+    });
+
+    return {
+      stepsTotal,
+      stepsDone,
+      requiredTotal: requiredFields.length,
+      requiredDone,
+      complete: stepsDone === stepsTotal && requiredDone === requiredFields.length,
+      anyProgress: stepsDone > 0 || anyFieldProgress,
+    };
+  }
+
+  function getDerivedRunState(task) {
+    const progress = getTaskProgress(task);
+    const isDone = state.statuses.get(task.id) === STATUS.DONE;
+    const isNext = getNextTask()?.id === task.id;
+
+    let status = "pending";
+    let label = "Pendiente";
+    if (isDone) {
+      status = "done";
+      label = "Hecha";
+    } else if (progress.complete) {
+      status = "ready";
+      label = "Lista para cerrar";
+    } else if (progress.anyProgress) {
+      status = "in-progress";
+      label = "En curso";
+    } else if (isNext) {
+      status = "next";
+      label = "Siguiente";
+    }
+
+    return { status, label, progress };
   }
 
   function getCounts() {
     const counts = { todas: state.tasks.length, seleccionada: 0, hecha: 0 };
     for (const task of state.tasks) {
-      const status = state.statuses.get(task.id);
-      if (status === STATUS.DONE) counts.hecha += 1;
+      if (state.statuses.get(task.id) === STATUS.DONE) counts.hecha += 1;
       else counts.seleccionada += 1;
     }
     return counts;
@@ -282,6 +642,7 @@
     const earned = doneTasks.reduce((sum, task) => sum + task.pagoNumerico, 0);
     const pending = pendingTasks.reduce((sum, task) => sum + task.pagoNumerico, 0);
     const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+    const nextTask = getNextTask();
 
     dom.progressRing.style.setProperty("--progress", String(percent));
     dom.progressRing.setAttribute("aria-label", `${done} de ${total} tareas completadas`);
@@ -297,17 +658,18 @@
       dom.progressDetail.textContent = "Añade tareas a tu bitácora para empezar.";
     } else if (done === 0) {
       dom.progressTitle.textContent = "Todo listo para empezar.";
-      dom.progressDetail.textContent =
-        "Elige una tarea, revisa sus pasos y marca cuando esté entregada.";
+      dom.progressDetail.textContent = nextTask
+        ? `Empieza por la tarea ${String(nextTask.prioridad).padStart(2, "0")}: #${nextTask.id}.`
+        : "Abre el checklist para empezar.";
     } else if (done === total) {
       dom.progressTitle.textContent = "¡Bitácora al día!";
       dom.progressDetail.textContent = `Las ${total} tareas están marcadas como hechas. Puedes reabrirlas cuando necesites.`;
     } else if (done === 1) {
       dom.progressTitle.textContent = "Buen arranque.";
-      dom.progressDetail.textContent = `Llevas 1 de ${total} tareas. Sigue con la siguiente cuando quieras.`;
+      dom.progressDetail.textContent = `Llevas 1 de ${total}. Siguiente en la ruta: #${nextTask.id}.`;
     } else {
       dom.progressTitle.textContent = "Vas por buen camino.";
-      dom.progressDetail.textContent = `Llevas ${done} de ${total} tareas. Sigue con la siguiente cuando quieras.`;
+      dom.progressDetail.textContent = `Llevas ${done} de ${total}. Siguiente en la ruta: #${nextTask.id}.`;
     }
   }
 
@@ -329,7 +691,7 @@
       action = "reload";
     } else if (state.filter === "hecha" && counts.hecha === 0) {
       title = "Aún no hay tareas hechas.";
-      copy = "Cuando termines una tarea, pulsa «Marcar como hecha» y aparecerá aquí.";
+      copy = "Cuando completes un checklist y marques la tarea como hecha, aparecerá aquí.";
       actionLabel = "Ver seleccionadas";
       action = "filter-seleccionada";
     } else if (state.filter === "seleccionada" && counts.seleccionada === 0) {
@@ -360,8 +722,10 @@
   function createTaskCard(task, index) {
     const status = state.statuses.get(task.id) === STATUS.DONE ? STATUS.DONE : STATUS.SELECTED;
     const isDone = status === STATUS.DONE;
-    const safeId = task.id.replace(/[^a-zA-Z0-9_-]/g, "-");
+    const safeId = sanitizeId(task.id);
     const titleId = `task-title-${safeId}`;
+    const stepsHeadingId = `task-steps-${safeId}`;
+    const reportHeadingId = `task-report-${safeId}`;
     const [width, height] = IMAGE_SIZES[task.id] || [1200, 1200];
     const filename = task.imagen.split("/").pop() || `${task.id}.png`;
 
@@ -459,7 +823,7 @@
 
     const stepsHeading = createElement(
       "h4",
-      { class: "detail-title" },
+      { class: "detail-title", id: stepsHeadingId },
       createIcon("list"),
       "Plan de trabajo",
     );
@@ -477,7 +841,7 @@
 
     const reportHeading = createElement(
       "h4",
-      { class: "detail-title" },
+      { class: "detail-title", id: reportHeadingId },
       createIcon("report"),
       "Qué incluir en el informe",
     );
@@ -506,24 +870,34 @@
         )
       : createElement("span", { class: "source-link" }, "Enlace no disponible");
 
-    const markButton = createElement(
+    const checklistButton = createElement(
       "button",
-      { class: "mark-button", type: "button", "data-mark": task.id },
-      createIcon(isDone ? "undo" : "check"),
-      createElement("span", {}, isDone ? "Reabrir tarea" : "Marcar como hecha"),
+      {
+        class: "checklist-link",
+        type: "button",
+        "data-open-checklist": task.id,
+        "aria-label": `Abrir checklist de la tarea ${task.id}: ${task.titulo}`,
+      },
+      createIcon("list"),
+      createElement("span", {}, isDone ? "Revisar checklist" : "Abrir checklist"),
     );
 
     const footer = createElement(
       "div",
       { class: "task-footer" },
       sourceLink,
-      markButton,
+      checklistButton,
     );
 
     const body = createElement(
       "div",
       { class: "task-body" },
-      createElement("div", { class: "task-top" }, createElement("div", { class: "task-top-left" }, statusBadge, taskId), payment),
+      createElement(
+        "div",
+        { class: "task-top" },
+        createElement("div", { class: "task-top-left" }, statusBadge, taskId),
+        payment,
+      ),
       title,
       facts,
       details,
@@ -545,7 +919,7 @@
     return card;
   }
 
-  function render({ animate = false } = {}) {
+  function renderBoard({ animate = false } = {}) {
     syncControls();
     updateFilterCounts();
     updateSummary();
@@ -565,127 +939,759 @@
     updateEmptyState(visible.length);
   }
 
-  function showLoading() {
-    dom.loadError.hidden = true;
-    dom.empty.hidden = true;
-    dom.loading.hidden = false;
-    dom.grid.hidden = true;
-    dom.grid.setAttribute("aria-busy", "true");
-    dom.grid.replaceChildren();
-    dom.results.textContent = "Cargando tareas…";
-    dom.resetView.hidden = true;
-  }
+  function createCaptureControl(container, task, field) {
+    const evidence = state.evidence.get(evidenceKey(task.id, field.id));
+    const inputId = fieldInputId(task, field);
+    const describedBy = field.ayuda ? fieldHelpId(task, field) : null;
 
-  function showLoadError(error) {
-    console.error("No se pudo cargar la bitácora.", error);
-    dom.loading.hidden = true;
-    dom.empty.hidden = true;
-    dom.grid.hidden = true;
-    dom.grid.setAttribute("aria-busy", "false");
-    dom.grid.replaceChildren();
-    dom.loadError.hidden = false;
-    dom.results.textContent = "No se pudo cargar la bitácora.";
-    dom.resetView.hidden = true;
-  }
+    const input = createElement("input", {
+      type: "file",
+      id: inputId,
+      class: "capture-input sr-only",
+      accept: "image/*",
+      "data-capture-input": "",
+      "data-task-id": task.id,
+      "data-field-id": field.id,
+      "aria-label": `Adjuntar captura: ${field.etiqueta}`,
+      "aria-describedby": describedBy,
+      "aria-required": field.requerido ? "true" : null,
+    });
 
-  async function loadTasks() {
-    if (state.loading) return;
-    state.loading = true;
-    state.loaded = false;
-    showLoading();
-
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 15000);
-
-    try {
-      const response = await fetch(DATA_URL, { cache: "no-store", signal: controller.signal });
-      if (!response.ok) throw new Error(`El servidor respondió con HTTP ${response.status}.`);
-      const payload = await response.json();
-      const tasks = normalizeTasks(payload);
-      const stored = readStoredStatuses();
-
-      state.tasks = tasks;
-      state.statuses = new Map(
-        tasks.map((task) => [task.id, stored[task.id] ?? task.estado]),
+    let content;
+    if (!evidence) {
+      content = createElement(
+        "div",
+        { class: "capture-empty" },
+        createElement(
+          "label",
+          { class: "upload-button", for: inputId },
+          createIcon("upload"),
+          "Adjuntar captura",
+        ),
       );
-      state.filter = "todas";
-      state.sort = "pago-desc";
-      state.loaded = true;
-      state.loading = false;
-      render({ animate: true });
-    } catch (error) {
-      state.loaded = false;
-      state.loading = false;
-      showLoadError(error);
-    } finally {
-      window.clearTimeout(timeout);
-    }
-  }
-
-  function findMarkButton(id) {
-    return Array.from(dom.grid.querySelectorAll("[data-mark]")).find(
-      (button) => button.dataset.mark === id,
-    ) || null;
-  }
-
-  function focusAfterChange(changedId, previousVisibleIds) {
-    const indexBefore = previousVisibleIds.indexOf(changedId);
-    const visibleAfter = getVisibleTasks().map((task) => task.id);
-    let target = null;
-
-    if (visibleAfter.includes(changedId)) {
-      target = findMarkButton(changedId);
     } else {
-      const nextId = visibleAfter[indexBefore] ?? visibleAfter[indexBefore - 1] ?? null;
-      target = nextId ? findMarkButton(nextId) : dom.results;
+      const previewButton = createElement(
+        "button",
+        {
+          class: "capture-thumb",
+          type: "button",
+          "data-evidence-preview": evidence.key,
+          "aria-label": `Ampliar captura adjunta: ${field.etiqueta}`,
+          "aria-haspopup": "dialog",
+        },
+        createElement("img", {
+          src: evidence.dataUrl,
+          alt: `Captura adjunta: ${field.etiqueta}`,
+          loading: "lazy",
+        }),
+      );
+
+      content = createElement(
+        "div",
+        { class: "capture-preview" },
+        previewButton,
+        createElement(
+          "div",
+          { class: "capture-info" },
+          createElement("span", { class: "capture-name", title: evidence.name }, evidence.name),
+          createElement("span", { class: "capture-size" }, formatFileSize(evidence.size)),
+          createElement(
+            "div",
+            { class: "capture-actions" },
+            createElement("label", { class: "capture-action", for: inputId }, "Cambiar"),
+            createElement(
+              "button",
+              {
+                class: "capture-remove",
+                type: "button",
+                "data-evidence-remove": evidence.key,
+                "data-task-id": task.id,
+                "data-field-id": field.id,
+              },
+              "Quitar",
+            ),
+          ),
+        ),
+      );
     }
 
-    if (!target) return;
-    target.focus({ preventScroll: true });
-    const rect = target.getBoundingClientRect();
-    const margin = 16;
-    if (rect.top < margin || rect.bottom > window.innerHeight - margin) {
-      target.scrollIntoView({
-        block: "nearest",
+    container.replaceChildren(input, content);
+  }
+
+  function createCheckField(task, field) {
+    const fieldEl = createElement("div", {
+      class: "check-field",
+      "data-check-field": field.id,
+      "data-type": field.tipo,
+      "data-required": String(field.requerido),
+    });
+    const fieldStatus = getFieldStatus(task, field);
+    if (fieldStatus.complete) fieldEl.classList.add("is-complete");
+
+    const kind = FIELD_KINDS[field.tipo];
+    const requiredLabel = field.requerido ? "Obligatorio" : "Opcional";
+
+    fieldEl.append(
+      createElement(
+        "div",
+        { class: "check-field-head" },
+        createElement("span", { class: "field-kind" }, createIcon(kind.icon), kind.label),
+        createElement("span", { class: "field-req", "data-required": String(field.requerido) }, requiredLabel),
+      ),
+    );
+
+    const helpId = field.ayuda ? fieldHelpId(task, field) : null;
+    const help = field.ayuda
+      ? createElement("p", { class: "field-help", id: helpId }, field.ayuda)
+      : null;
+
+    if (field.tipo === "captura") {
+      fieldEl.append(
+        createElement("p", { class: "field-label" }, field.etiqueta),
+        help,
+      );
+      const control = createElement("div", {
+        class: "capture-control",
+        "data-capture-control": "",
+        "data-task-id": task.id,
+        "data-field-id": field.id,
+      });
+      createCaptureControl(control, task, field);
+      fieldEl.append(control);
+      return fieldEl;
+    }
+
+    const inputId = fieldInputId(task, field);
+    const errorId = fieldErrorId(task, field);
+    fieldEl.append(
+      createElement("label", { class: "field-label", for: inputId }, field.etiqueta),
+      help,
+    );
+
+    const describedBy = [helpId, errorId].filter(Boolean).join(" ");
+    const commonAttributes = {
+      class: "field-input",
+      id: inputId,
+      "data-check-input": "",
+      "data-task-id": task.id,
+      "data-field-id": field.id,
+      "aria-describedby": describedBy || null,
+      "aria-required": field.requerido ? "true" : null,
+      required: field.requerido || null,
+      autocomplete: "off",
+    };
+
+    let input;
+    if (field.tipo === "url") {
+      input = createElement("input", {
+        ...commonAttributes,
+        type: "url",
+        inputmode: "url",
+        spellcheck: "false",
+        autocapitalize: "off",
+        placeholder: field.marcador || "https://...",
+      });
+      input.value = getFieldValue(task.id, field.id);
+    } else {
+      input = createElement("textarea", {
+        ...commonAttributes,
+        rows: "2",
+        spellcheck: "true",
+        placeholder: field.marcador || "",
+      });
+      input.value = getFieldValue(task.id, field.id);
+    }
+
+    const error = createElement(
+      "p",
+      { class: "field-error", id: errorId, hidden: true },
+    );
+
+    fieldEl.append(input, error);
+    return fieldEl;
+  }
+
+  function createRunItem(task, index, total, open) {
+    const safeId = sanitizeId(task.id);
+    const orderLabel = String(task.prioridad).padStart(2, "0");
+    const derived = getDerivedRunState(task);
+    const checklist = getChecklist(task.id);
+    const titleId = `run-title-${safeId}`;
+
+    const stateLabel = createElement(
+      "span",
+      { class: "run-state-label", "data-run-state-label": "" },
+      derived.label,
+    );
+
+    const summary = createElement(
+      "summary",
+      { class: "run-summary" },
+      createElement(
+        "span",
+        { class: "run-number", "aria-hidden": "true" },
+        createElement("span", { class: "run-number-text" }, orderLabel),
+        createIcon("check"),
+      ),
+      createElement(
+        "span",
+        { class: "run-main" },
+        createElement(
+          "span",
+          { class: "run-meta" },
+          createElement("span", { class: "sr-only" }, `Paso ${task.prioridad} de ${total}. `),
+          createElement(
+            "span",
+            { class: "run-state" },
+            createElement("span", { class: "run-state-dot", "aria-hidden": "true" }),
+            stateLabel,
+          ),
+          createElement(
+            "span",
+            { class: "run-id" },
+            "N.º ",
+            createElement("strong", {}, task.id),
+          ),
+          createElement("span", { class: "run-pay" }, task.pago),
+          createElement("span", { class: "run-deadline" }, `Informe: ${task.tiempoInforme}`),
+        ),
+        createElement("span", { class: "run-title", id: titleId }, task.titulo),
+        createElement(
+          "span",
+          { class: "run-subline" },
+          createElement("span", { "data-run-steps-summary": "" }, "0 pasos"),
+          createElement("span", { "data-run-checks-summary": "" }, "0 comprobaciones"),
+        ),
+      ),
+      createElement(
+        "span",
+        { class: "run-side" },
+        createElement("span", { class: "run-chevron", "aria-hidden": "true" }, createIcon("chevron")),
+      ),
+    );
+
+    const href = safeHttpUrl(task.enlace);
+    const panelActions = createElement(
+      "div",
+      { class: "run-panel-actions" },
+      createElement(
+        "button",
+        { class: "run-panel-link", type: "button", "data-run-reference": task.id },
+        createIcon("image"),
+        "Ver captura de referencia",
+      ),
+      href
+        ? createElement(
+            "a",
+            {
+              class: "run-panel-link",
+              href,
+              target: "_blank",
+              rel: "noopener noreferrer",
+            },
+            "Abrir recurso",
+            createIcon("external"),
+          )
+        : null,
+    );
+
+    const panelHead = createElement(
+      "div",
+      { class: "run-panel-head" },
+      createElement(
+        "p",
+        { class: "run-panel-note" },
+        createIcon("checkCircle"),
+        "Marca todos los pasos y completa las comprobaciones obligatorias antes de cerrar la tarea.",
+      ),
+      panelActions,
+    );
+
+    const stepList = createElement(
+      "ul",
+      { class: "step-checks" },
+      ...task.pasos.map((step, stepIndex) => {
+        const input = createElement("input", {
+          type: "checkbox",
+          "data-step-input": "",
+          "data-task-id": task.id,
+          "data-step-index": String(stepIndex),
+          checked: checklist.pasos[stepIndex] || null,
+        });
+        return createElement(
+          "li",
+          {},
+          createElement(
+            "label",
+            { class: "step-check" },
+            input,
+            createElement("span", { class: "step-box", "aria-hidden": "true" }, createIcon("check")),
+            createElement("span", { class: "step-text" }, step),
+          ),
+        );
+      }),
+    );
+
+    const steps = createElement(
+      "div",
+      { class: "run-steps" },
+      createElement(
+        "h3",
+        { class: "run-section-title" },
+        createElement("span", {}, "Pasos"),
+        createElement("span", { class: "run-section-count", "data-run-step-counter": "" }, "0/0"),
+      ),
+      stepList,
+    );
+
+    const fields = createElement(
+      "div",
+      { class: "run-fields" },
+      createElement(
+        "h3",
+        { class: "run-section-title" },
+        createElement("span", {}, "Comprobación de entrega"),
+        createElement("span", { class: "run-section-count", "data-run-check-counter": "" }, "0/0"),
+      ),
+      createElement(
+        "div",
+        { class: "check-fields" },
+        ...task.comprobaciones.map((field) => createCheckField(task, field)),
+      ),
+    );
+
+    const grid = createElement("div", { class: "run-panel-grid" }, steps, fields);
+
+    const requirement = createElement("p", {
+      class: "run-requirement",
+      "data-run-requirement": "",
+      "aria-live": "polite",
+    });
+
+    const markButton = createElement(
+      "button",
+      { class: "mark-button", type: "button", "data-run-done": task.id },
+      createIcon("check"),
+      createElement("span", { class: "mark-button-label" }, "Marcar como hecha"),
+    );
+
+    const footer = createElement(
+      "div",
+      { class: "run-footer" },
+      requirement,
+      createElement("div", { class: "run-actions" }, markButton),
+    );
+
+    const panel = createElement(
+      "div",
+      { class: "run-panel", id: `run-panel-${safeId}` },
+      panelHead,
+      grid,
+      footer,
+    );
+
+    const details = createElement(
+      "details",
+      {
+        class: "run-item",
+        id: `run-item-${safeId}`,
+        "data-id": task.id,
+        "aria-labelledby": titleId,
+      },
+      summary,
+      panel,
+    );
+    details.open = open;
+
+    const entry = createElement("li", { class: "runbook-entry" }, details);
+    entry.style.setProperty("--i", String(index));
+    return entry;
+  }
+
+  function refreshRunbookOverview() {
+    const total = state.tasks.length;
+    const done = state.tasks.filter((task) => state.statuses.get(task.id) === STATUS.DONE).length;
+    const next = getNextTask();
+    const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+
+    dom.runbookConsole.classList.toggle("is-complete", done === total && total > 0);
+    dom.runbookDone.textContent = String(done);
+    dom.runbookTotal.textContent = String(total);
+    dom.runbookMeter.setAttribute("aria-valuemax", String(total));
+    dom.runbookMeter.setAttribute("aria-valuenow", String(done));
+    dom.runbookMeterFill.style.width = `${percent}%`;
+
+    if (next) {
+      dom.nextRun.disabled = false;
+      dom.nextRunKicker.textContent = "Siguiente en la ruta";
+      dom.nextRunTitle.textContent = `#${next.id} · ${next.titulo}`;
+      dom.nextRunMeta.textContent = `${next.pago} · ${next.tiempoInforme} para informar · tarea ${String(next.prioridad).padStart(2, "0")} de ${total}`;
+      dom.nextRun.removeAttribute("aria-label");
+    } else if (total > 0) {
+      dom.nextRun.disabled = true;
+      dom.nextRunKicker.textContent = "Ruta completada";
+      dom.nextRunTitle.textContent = `Las ${total} tareas están hechas.`;
+      dom.nextRunMeta.textContent = "Puedes revisar cualquier checklist o reabrir una tarea si necesitas ajustar algo.";
+    }
+
+    if (total === 0) {
+      dom.runbookNote.textContent = "Añade tareas para empezar la ruta.";
+    } else if (done === 0) {
+      dom.runbookNote.textContent = "Las tareas se cierran de una en una.";
+    } else if (done === total) {
+      dom.runbookNote.textContent = "Ruta completada. Todo queda guardado en este navegador.";
+    } else {
+      const remaining = total - done;
+      dom.runbookNote.textContent = `Quedan ${remaining} ${remaining === 1 ? "tarea por cerrar" : "tareas por cerrar"}.`;
+    }
+  }
+
+  function getMissingParts(progress) {
+    const parts = [];
+    const missingSteps = progress.stepsTotal - progress.stepsDone;
+    const missingFields = progress.requiredTotal - progress.requiredDone;
+    if (missingSteps > 0) parts.push(`${missingSteps} ${missingSteps === 1 ? "paso" : "pasos"}`);
+    if (missingFields > 0) {
+      parts.push(`${missingFields} ${missingFields === 1 ? "comprobación obligatoria" : "comprobaciones obligatorias"}`);
+    }
+    return parts;
+  }
+
+  function refreshRunItem(item, task) {
+    if (!item) return;
+    const derived = getDerivedRunState(task);
+    const progress = derived.progress;
+    const isDone = state.statuses.get(task.id) === STATUS.DONE;
+
+    item.dataset.runStatus = derived.status;
+
+    const stateLabel = item.querySelector("[data-run-state-label]");
+    if (stateLabel) stateLabel.textContent = derived.label;
+
+    item.querySelectorAll("[data-run-steps-summary]").forEach((node) => {
+      node.textContent = `${progress.stepsDone}/${progress.stepsTotal} pasos`;
+    });
+    item.querySelectorAll("[data-run-checks-summary]").forEach((node) => {
+      node.textContent = `${progress.requiredDone}/${progress.requiredTotal} comprobaciones`;
+    });
+
+    const stepCounter = item.querySelector("[data-run-step-counter]");
+    if (stepCounter) stepCounter.textContent = `${progress.stepsDone}/${progress.stepsTotal}`;
+    const checkCounter = item.querySelector("[data-run-check-counter]");
+    if (checkCounter) checkCounter.textContent = `${progress.requiredDone}/${progress.requiredTotal}`;
+
+    const requirement = item.querySelector("[data-run-requirement]");
+    if (requirement) {
+      if (isDone) {
+        requirement.textContent = "Tarea cerrada. Puedes reabrirla cuando quieras conservando el checklist y las evidencias.";
+      } else if (progress.complete) {
+        requirement.textContent = "Todo listo. Marca la tarea como hecha cuando hayas enviado el informe.";
+      } else {
+        requirement.textContent = `Para cerrar, completa ${getMissingParts(progress).join(" y ")}.`;
+      }
+    }
+
+    const markButton = item.querySelector("[data-run-done]");
+    if (markButton) {
+      markButton.disabled = !isDone && !progress.complete;
+      const label = markButton.querySelector(".mark-button-label");
+      if (label) label.textContent = isDone ? "Reabrir tarea" : "Marcar como hecha";
+      replaceButtonIcon(markButton, isDone ? "undo" : "check");
+    }
+  }
+
+  function renderChecklist({ animate = false, openIds = null, focusId = null, scroll = false } = {}) {
+    const tasks = getRunTasks();
+    const total = tasks.length;
+    const currentOpen = openIds
+      ? new Set(openIds)
+      : new Set(
+          Array.from(dom.runbookList.querySelectorAll(".run-item[open]")).map(
+            (item) => item.dataset.id,
+          ),
+        );
+
+    if (currentOpen.size === 0) {
+      const next = getNextTask();
+      if (next) currentOpen.add(next.id);
+    }
+
+    dom.runbookList.dataset.animate = animate ? "true" : "false";
+    const fragment = document.createDocumentFragment();
+    tasks.forEach((task, index) => {
+      fragment.append(createRunItem(task, index, total, currentOpen.has(task.id)));
+    });
+    dom.runbookList.replaceChildren(fragment);
+
+    tasks.forEach((task) => {
+      const item = findRunItem(task.id);
+      refreshRunItem(item, task);
+    });
+    refreshRunbookOverview();
+
+    if (focusId) {
+      const item = findRunItem(focusId);
+      const summary = item?.querySelector("summary");
+      if (summary) focusAndReveal(summary, { scroll });
+    }
+  }
+
+  function findRunItem(taskId) {
+    return (
+      Array.from(dom.runbookList.querySelectorAll(".run-item")).find(
+        (item) => item.dataset.id === taskId,
+      ) || null
+    );
+  }
+
+  function findCheckField(taskId, fieldId) {
+    const item = findRunItem(taskId);
+    if (!item) return null;
+    return (
+      Array.from(item.querySelectorAll("[data-check-field]")).find(
+        (fieldEl) => fieldEl.dataset.checkField === fieldId,
+      ) || null
+    );
+  }
+
+  function getOpenRunIds() {
+    return new Set(
+      Array.from(dom.runbookList.querySelectorAll(".run-item[open]")).map((item) => item.dataset.id),
+    );
+  }
+
+  function focusAndReveal(element, { scroll = true, block = "center" } = {}) {
+    element.focus({ preventScroll: true });
+    if (scroll) {
+      element.scrollIntoView({
+        block,
         behavior: reducedMotion.matches ? "auto" : "smooth",
       });
     }
   }
 
-  function toggleTask(id) {
+  function refreshFieldUi(fieldEl, task, field, options = {}) {
+    if (!fieldEl) return;
+    const showError = options.showError ?? fieldEl.dataset.touched === "true";
+    const fieldStatus = getFieldStatus(task, field);
+    const input = fieldEl.querySelector(".field-input");
+    const errorEl = fieldEl.querySelector(".field-error");
+    const rawValue = field.tipo === "captura" ? "" : getFieldValue(task.id, field.id).trim();
+
+    let errorMessage = "";
+    if (field.tipo === "url") {
+      if (!rawValue) {
+        if (field.requerido && showError) errorMessage = "Este enlace es obligatorio.";
+      } else if (fieldStatus.invalid) {
+        errorMessage = "Escribe una URL válida, por ejemplo https://ejemplo.com.";
+      }
+    } else if (field.tipo === "respuesta") {
+      if (!rawValue && field.requerido && showError) {
+        errorMessage = "Escribe la respuesta que vas a enviar.";
+      }
+    }
+
+    fieldEl.classList.toggle("is-complete", fieldStatus.complete);
+    fieldEl.classList.toggle("is-invalid", Boolean(errorMessage));
+
+    if (errorEl) {
+      errorEl.textContent = errorMessage;
+      errorEl.hidden = !errorMessage;
+    }
+    if (input) {
+      if (errorMessage) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+    }
+  }
+
+  function refreshTaskControls(taskId) {
+    const task = getTask(taskId);
+    const item = findRunItem(taskId);
+    if (!task || !item) return;
+    refreshRunItem(item, task);
+    refreshRunbookOverview();
+  }
+
+  async function handleCaptureUpload(input) {
+    const taskId = input.dataset.taskId;
+    const fieldId = input.dataset.fieldId;
+    const task = getTask(taskId);
+    const field = task?.comprobaciones.find((item) => item.id === fieldId);
+    const file = input.files && input.files[0];
+    if (!task || !field || !file) return;
+
+    if (!file.type.startsWith("image/")) {
+      input.value = "";
+      showToast("La evidencia debe ser una imagen (PNG, JPG, WebP...).");
+      return;
+    }
+    if (file.size > MAX_EVIDENCE_BYTES) {
+      input.value = "";
+      showToast("La captura supera los 12 MB. Prueba con una imagen más ligera.");
+      return;
+    }
+
+    let dataUrl;
+    try {
+      dataUrl = await readFileAsDataUrl(file);
+    } catch (error) {
+      console.warn("No se pudo leer la captura.", error);
+      input.value = "";
+      showToast("No se pudo leer esa captura. Inténtalo de nuevo.");
+      return;
+    }
+
+    const key = evidenceKey(taskId, fieldId);
+    const record = {
+      key,
+      taskId,
+      fieldId,
+      name: file.name || "captura",
+      type: file.type,
+      size: file.size,
+      dataUrl,
+      updatedAt: new Date().toISOString(),
+    };
+    const saved = await putEvidence(record);
+    state.evidence.set(key, record);
+
+    const fieldEl = findCheckField(taskId, fieldId);
+    const control = fieldEl?.querySelector("[data-capture-control]");
+    if (fieldEl && control) {
+      createCaptureControl(control, task, field);
+      fieldEl.dataset.touched = "true";
+      refreshFieldUi(fieldEl, task, field);
+      const preview = control.querySelector("[data-evidence-preview]");
+      if (preview) preview.focus({ preventScroll: true });
+    }
+    refreshTaskControls(taskId);
+
+    if (!saved) {
+      showToast("La captura se ve en esta sesión, pero no se pudo guardar en este navegador.");
+    }
+  }
+
+  async function handleCaptureRemove(button) {
+    const key = button.dataset.evidenceRemove;
+    const taskId = button.dataset.taskId;
+    const fieldId = button.dataset.fieldId;
+    const record = state.evidence.get(key);
+    if (!record) return;
+
+    const saved = await deleteEvidence(key);
+    state.evidence.delete(key);
+
+    const task = getTask(taskId);
+    const field = task?.comprobaciones.find((item) => item.id === fieldId);
+    if (task && field) {
+      const fieldEl = findCheckField(taskId, fieldId);
+      const control = fieldEl?.querySelector("[data-capture-control]");
+      if (fieldEl && control) {
+        createCaptureControl(control, task, field);
+        refreshFieldUi(fieldEl, task, field);
+        const newInput = control.querySelector("[data-capture-input]");
+        if (newInput) newInput.focus({ preventScroll: true });
+      }
+    }
+    refreshTaskControls(taskId);
+
+    if (!saved) {
+      showToast("La captura se quitó de la vista, pero no se pudo eliminar del almacenamiento.");
+    }
+  }
+
+  function updateFieldFromInput(input) {
+    const taskId = input.dataset.taskId;
+    const fieldId = input.dataset.fieldId;
+    const task = getTask(taskId);
+    const field = task?.comprobaciones.find((item) => item.id === fieldId);
+    if (!task || !field) return;
+
+    setFieldValue(taskId, fieldId, input.value);
+    persistChecklists();
+
+    const fieldEl = input.closest("[data-check-field]");
+    refreshFieldUi(fieldEl, task, field);
+    refreshTaskControls(taskId);
+  }
+
+  function normalizeUrlInput(input) {
+    const taskId = input.dataset.taskId;
+    const fieldId = input.dataset.fieldId;
+    const task = getTask(taskId);
+    const field = task?.comprobaciones.find((item) => item.id === fieldId);
+    if (!task || !field || field.tipo !== "url") return;
+
+    const normalized = normalizeUserUrl(input.value);
+    if (normalized) {
+      input.value = normalized;
+      setFieldValue(taskId, fieldId, normalized);
+      persistChecklists();
+    }
+  }
+
+  function completeTask(id) {
     const task = getTask(id);
     if (!task) return;
+    const currentStatus = state.statuses.get(id) ?? STATUS.SELECTED;
+    const progress = getTaskProgress(task);
+    const isCurrentlyDone = currentStatus === STATUS.DONE;
 
-    const previousStatus = state.statuses.get(id) ?? STATUS.SELECTED;
-    const nextStatus = previousStatus === STATUS.DONE ? STATUS.SELECTED : STATUS.DONE;
-    const previousVisibleIds = getVisibleTasks().map((item) => item.id);
+    if (!isCurrentlyDone && !progress.complete) {
+      refreshTaskControls(id);
+      return;
+    }
+
+    const openBefore = getOpenRunIds();
+    const previousStatus = currentStatus;
+    const nextStatus = isCurrentlyDone ? STATUS.SELECTED : STATUS.DONE;
 
     state.statuses.set(id, nextStatus);
     const persisted = persistStatuses();
-    render({ animate: false });
-    focusAfterChange(id, previousVisibleIds);
 
+    const openAfter = new Set(openBefore);
+    openAfter.add(id);
+    let focusId = id;
+    let scroll = true;
     let message;
+
+    if (nextStatus === STATUS.DONE) {
+      const next = getNextTask();
+      if (next) {
+        openAfter.delete(id);
+        openAfter.add(next.id);
+        focusId = next.id;
+        message = `Tarea #${id} completada. Siguiente: #${next.id}.`;
+      } else {
+        message = `¡Ruta completada! Las ${state.tasks.length} tareas están marcadas como hechas.`;
+      }
+    } else {
+      message = `Tarea #${id} reabierta. Conservas el checklist y las evidencias.`;
+    }
+
     if (!persisted) {
       message = "El avance cambió, pero no se pudo guardar en este navegador.";
-    } else if (nextStatus === STATUS.DONE) {
-      message = `Tarea ${id} marcada como hecha.`;
-    } else {
-      message = `Tarea ${id} reabierta y devuelta a seleccionadas.`;
     }
-    showToast(message, { undo: { id, previousStatus } });
+
+    renderBoard({ animate: false });
+    renderChecklist({ animate: false, openIds: openAfter, focusId, scroll });
+    showToast(message, {
+      undo: { id, previousStatus, openIds: [...openBefore] },
+    });
   }
 
   function undoLastChange() {
     if (!state.undo) return;
-    const { id, previousStatus } = state.undo;
+    const { id, previousStatus, openIds } = state.undo;
     if (!getTask(id)) return;
 
-    const previousVisibleIds = getVisibleTasks().map((task) => task.id);
     state.statuses.set(id, previousStatus);
     const persisted = persistStatuses();
-    render({ animate: false });
-    focusAfterChange(id, previousVisibleIds);
+    const openAfter = new Set(openIds && openIds.length > 0 ? openIds : [id]);
+    openAfter.add(id);
+
+    renderBoard({ animate: false });
+    renderChecklist({ animate: false, openIds: openAfter, focusId: id, scroll: true });
     showToast(
       persisted ? "Cambio deshecho." : "Cambio deshecho solo en esta vista; no se pudo guardar.",
     );
@@ -702,7 +1708,7 @@
     void dom.toast.offsetWidth;
     dom.toast.style.animation = "";
 
-    state.toastTimer = window.setTimeout(hideToast, 5500);
+    state.toastTimer = window.setTimeout(hideToast, 6000);
   }
 
   function hideToast() {
@@ -715,7 +1721,7 @@
   function setFilter(filter) {
     if (!FILTER_VALUES.includes(filter) || state.filter === filter) return;
     state.filter = filter;
-    render({ animate: true });
+    renderBoard({ animate: true });
   }
 
   function handleEmptyAction() {
@@ -727,23 +1733,19 @@
     const nextFilter = state.emptyAction.replace("filter-", "");
     if (!FILTER_VALUES.includes(nextFilter)) return;
     state.filter = nextFilter;
-    render({ animate: true });
+    renderBoard({ animate: true });
     const control = dom.filterButtons.find((button) => button.dataset.filter === nextFilter);
     if (control) control.focus();
   }
 
-  function openLightbox(id, trigger) {
-    const task = getTask(id);
-    if (!task) return;
-    const status = state.statuses.get(id) === STATUS.DONE ? STATUS.DONE : STATUS.SELECTED;
+  function openDialog({ eyebrow, title, src, alt, meta, href, trigger }) {
+    state.lightboxTrigger = trigger || null;
+    dom.dialogEyebrow.textContent = eyebrow;
+    dom.dialogTitle.textContent = title;
+    dom.dialogImage.src = src;
+    dom.dialogImage.alt = alt;
+    dom.dialogMeta.textContent = meta;
 
-    state.lightboxTrigger = trigger;
-    dom.dialogTitle.textContent = task.titulo;
-    dom.dialogImage.src = task.imagen;
-    dom.dialogImage.alt = `Captura original de la tarea ${task.id}: ${task.titulo}`;
-    dom.dialogMeta.textContent = `Tarea N.º ${task.id} · ${STATUS_LABEL[status]}`;
-
-    const href = safeHttpUrl(task.enlace);
     if (href) {
       dom.dialogLink.href = href;
       dom.dialogLink.hidden = false;
@@ -757,49 +1759,252 @@
     if (!dom.dialog.open) dom.dialog.showModal();
   }
 
+  function openReference(taskId, trigger) {
+    const task = getTask(taskId);
+    if (!task) return;
+    const status = state.statuses.get(taskId) === STATUS.DONE ? STATUS.DONE : STATUS.SELECTED;
+    openDialog({
+      eyebrow: "Captura original",
+      title: task.titulo,
+      src: task.imagen,
+      alt: `Captura original de la tarea ${task.id}: ${task.titulo}`,
+      meta: `Tarea N.º ${task.id} · Referencia · ${STATUS_LABEL[status]}`,
+      href: safeHttpUrl(task.enlace),
+      trigger,
+    });
+  }
+
+  function openEvidence(record, trigger) {
+    if (!record) return;
+    const task = getTask(record.taskId);
+    const field = task?.comprobaciones.find((item) => item.id === record.fieldId);
+    openDialog({
+      eyebrow: "Tu captura",
+      title: field?.etiqueta || "Evidencia adjunta",
+      src: record.dataUrl,
+      alt: `Captura adjunta: ${field?.etiqueta || "evidencia"} de la tarea ${record.taskId}`,
+      meta: `Tarea N.º ${record.taskId} · ${record.name || "captura"}`,
+      href: null,
+      trigger,
+    });
+  }
+
   function closeLightbox() {
     document.body.classList.remove("modal-open");
     if (dom.dialog.open) dom.dialog.close();
   }
 
+  function openChecklistTask(taskId) {
+    const item = findRunItem(taskId);
+    if (!item) return;
+    item.open = true;
+    const summary = item.querySelector("summary");
+    if (summary) focusAndReveal(summary, { scroll: true, block: "center" });
+  }
+
   function handleGridClick(event) {
     if (!(event.target instanceof Element)) return;
-    const markButton = event.target.closest("[data-mark]");
-    if (markButton) {
-      toggleTask(markButton.dataset.mark);
+    const checklistButton = event.target.closest("[data-open-checklist]");
+    if (checklistButton) {
+      openChecklistTask(checklistButton.dataset.openChecklist);
       return;
     }
     const shotButton = event.target.closest("[data-shot]");
-    if (shotButton) openLightbox(shotButton.dataset.shot, shotButton);
+    if (shotButton) openReference(shotButton.dataset.shot, shotButton);
+  }
+
+  function handleRunbookClick(event) {
+    if (!(event.target instanceof Element)) return;
+
+    const doneButton = event.target.closest("[data-run-done]");
+    if (doneButton) {
+      completeTask(doneButton.dataset.runDone);
+      return;
+    }
+
+    const referenceButton = event.target.closest("[data-run-reference]");
+    if (referenceButton) {
+      openReference(referenceButton.dataset.runReference, referenceButton);
+      return;
+    }
+
+    const previewButton = event.target.closest("[data-evidence-preview]");
+    if (previewButton) {
+      const record = state.evidence.get(previewButton.dataset.evidencePreview);
+      openEvidence(record, previewButton);
+      return;
+    }
+
+    const removeButton = event.target.closest("[data-evidence-remove]");
+    if (removeButton) {
+      handleCaptureRemove(removeButton);
+    }
+  }
+
+  function handleRunbookChange(event) {
+    if (!(event.target instanceof Element)) return;
+    const target = event.target;
+
+    if (target.matches("[data-step-input]")) {
+      const task = getTask(target.dataset.taskId);
+      if (!task) return;
+      const checklist = getChecklist(task.id);
+      const index = Number(target.dataset.stepIndex);
+      if (!Number.isInteger(index) || index < 0 || index >= checklist.pasos.length) return;
+      checklist.pasos[index] = target.checked;
+      persistChecklists();
+      refreshTaskControls(task.id);
+      return;
+    }
+
+    if (target.matches("[data-capture-input]")) {
+      handleCaptureUpload(target);
+    }
+  }
+
+  function handleRunbookInput(event) {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.matches("[data-check-input]")) {
+      updateFieldFromInput(event.target);
+    }
+  }
+
+  function handleRunbookFocusOut(event) {
+    if (!(event.target instanceof Element)) return;
+    if (!event.target.matches("[data-check-input]")) return;
+
+    const taskId = event.target.dataset.taskId;
+    const fieldId = event.target.dataset.fieldId;
+    const task = getTask(taskId);
+    const field = task?.comprobaciones.find((item) => item.id === fieldId);
+    if (!task || !field) return;
+
+    if (field.tipo === "url") normalizeUrlInput(event.target);
+    const fieldEl = event.target.closest("[data-check-field]");
+    if (fieldEl) {
+      fieldEl.dataset.touched = "true";
+      refreshFieldUi(fieldEl, task, field, { showError: true });
+      refreshTaskControls(taskId);
+    }
+  }
+
+  function handleNextRun() {
+    const next = getNextTask();
+    if (next) openChecklistTask(next.id);
   }
 
   function handleStorageChange(event) {
     if (!state.loaded) return;
-    if (event.key !== STORAGE_KEY && event.key !== null) return;
 
-    let incoming = {};
-    try {
-      incoming = event.newValue ? normalizeStoredStatuses(JSON.parse(event.newValue)) : {};
-    } catch (error) {
-      console.warn("Se ignoró un avance guardado con formato inválido.", error);
+    if (event.key === ESTADO_KEY) {
+      let incoming = {};
+      try {
+        incoming = event.newValue ? normalizeStoredStatuses(JSON.parse(event.newValue)) : {};
+      } catch (error) {
+        console.warn("Se ignoró un avance guardado con formato inválido.", error);
+        return;
+      }
+      const openBefore = getOpenRunIds();
+      state.statuses = new Map(
+        state.tasks.map((task) => [task.id, incoming[task.id] ?? task.estado]),
+      );
+      renderBoard({ animate: false });
+      renderChecklist({ animate: false, openIds: openBefore });
+      showToast("Se actualizó el avance desde otra pestaña.");
       return;
     }
 
-    state.statuses = new Map(
-      state.tasks.map((task) => [task.id, incoming[task.id] ?? task.estado]),
-    );
-    render({ animate: false });
-    showToast("Se actualizó el avance desde otra pestaña.");
+    if (event.key === CHECKLIST_KEY) {
+      const openBefore = getOpenRunIds();
+      let incoming = null;
+      try {
+        incoming = event.newValue ? JSON.parse(event.newValue) : {};
+      } catch (error) {
+        console.warn("Se ignoró un checklist guardado con formato inválido.", error);
+        return;
+      }
+      state.checklists = normalizeStoredChecklists(incoming, state.tasks);
+      renderChecklist({ animate: false, openIds: openBefore });
+      showToast("Se actualizó el checklist desde otra pestaña.");
+    }
+  }
+
+  function showLoading() {
+    dom.loadError.hidden = true;
+    dom.empty.hidden = true;
+    dom.loading.hidden = false;
+    dom.grid.hidden = true;
+    dom.grid.setAttribute("aria-busy", "true");
+    dom.grid.replaceChildren();
+    dom.results.textContent = "Cargando tareas…";
+    dom.resetView.hidden = true;
+    dom.runbook.hidden = true;
+  }
+
+  function showLoadError(error) {
+    console.error("No se pudo cargar la bitácora.", error);
+    dom.loading.hidden = true;
+    dom.empty.hidden = true;
+    dom.grid.hidden = true;
+    dom.grid.setAttribute("aria-busy", "false");
+    dom.grid.replaceChildren();
+    dom.loadError.hidden = false;
+    dom.results.textContent = "No se pudo cargar la bitácora.";
+    dom.resetView.hidden = true;
+    dom.runbook.hidden = true;
+  }
+
+  async function loadTasks() {
+    if (state.loading) return;
+    state.loading = true;
+    state.loaded = false;
+    showLoading();
+
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
+    const evidencePromise = loadEvidence();
+
+    try {
+      const response = await fetch(DATA_URL, { cache: "no-store", signal: controller.signal });
+      if (!response.ok) throw new Error(`El servidor respondió con HTTP ${response.status}.`);
+      const payload = await response.json();
+      const tasks = normalizeTasks(payload);
+      const [storedStatuses, evidence] = await Promise.all([Promise.resolve(readStoredStatuses()), evidencePromise]);
+
+      state.tasks = tasks;
+      state.statuses = new Map(tasks.map((task) => [task.id, storedStatuses[task.id] ?? task.estado]));
+      state.checklists = readStoredChecklists(tasks);
+      state.evidence = evidence;
+      state.filter = "todas";
+      state.sort = "pago-desc";
+      state.loaded = true;
+      state.loading = false;
+
+      dom.runbook.hidden = tasks.length === 0;
+      renderBoard({ animate: true });
+      if (tasks.length > 0) renderChecklist({ animate: true });
+    } catch (error) {
+      state.loaded = false;
+      state.loading = false;
+      showLoadError(error);
+    } finally {
+      window.clearTimeout(timeout);
+    }
   }
 
   function bindEvents() {
     dom.results.tabIndex = -1;
     dom.grid.addEventListener("click", handleGridClick);
+    dom.runbookList.addEventListener("click", handleRunbookClick);
+    dom.runbookList.addEventListener("change", handleRunbookChange);
+    dom.runbookList.addEventListener("input", handleRunbookInput);
+    dom.runbookList.addEventListener("focusout", handleRunbookFocusOut);
+    dom.nextRun.addEventListener("click", handleNextRun);
     dom.retryLoad.addEventListener("click", loadTasks);
     dom.resetView.addEventListener("click", () => {
       state.filter = "todas";
       state.sort = "pago-desc";
-      render({ animate: true });
+      renderBoard({ animate: true });
       const control = dom.filterButtons.find((button) => button.dataset.filter === "todas");
       if (control) control.focus();
     });
@@ -807,7 +2012,7 @@
     dom.sortOrder.addEventListener("change", () => {
       if (!Object.hasOwn(SORT_COPY, dom.sortOrder.value)) return;
       state.sort = dom.sortOrder.value;
-      render({ animate: true });
+      renderBoard({ animate: true });
     });
     for (const button of dom.filterButtons) {
       button.addEventListener("click", () => setFilter(button.dataset.filter));
