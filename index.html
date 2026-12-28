@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
     <meta name="theme-color" content="#14231d">
-    <title>SocPublic Registro · Checklist y bitácora de tareas</title>
+    <title>SocPublic Registro · Checklist, evidencias y Prompt Maestro</title>
     <meta
       name="description"
-      content="Checklist ejecutable de tareas SocPublic: pasos, capturas, URL, respuestas, plazos y pagos en un solo lugar."
+      content="Checklist ejecutable de tareas SocPublic y Prompt Maestro para elegir el próximo lote: pasos, capturas, URL, respuestas, plazos y pagos."
     />
-    <meta property="og:title" content="SocPublic Registro · Checklist ejecutable">
+    <meta property="og:title" content="SocPublic Registro · Checklist y Prompt Maestro">
     <meta
       property="og:description"
       content="Marca cada paso, adjunta la evidencia y cierra tus tareas SocPublic en el orden correcto."
@@ -44,6 +44,7 @@
 
         <nav class="main-nav" aria-label="Navegación principal">
           <a href="#checklist">Checklist</a>
+          <a href="#prompt-maestro">Prompt</a>
           <a href="#bitacora">Tareas</a>
           <a href="#como-funciona">Cómo funciona</a>
         </nav>
@@ -168,6 +169,42 @@
         <ol class="runbook-list" id="runbook-list" aria-label="Tareas en orden de ejecución"></ol>
       </section>
 
+      <section class="prompt-master shell" id="prompt-maestro" aria-labelledby="prompt-title">
+        <div class="prompt-panel">
+          <div class="prompt-intro">
+            <p class="eyebrow eyebrow-light"><span class="eyebrow-dot" aria-hidden="true"></span>Selector de tareas</p>
+            <h2 id="prompt-title">Prompt Maestro <em>SocPublic</em></h2>
+            <p class="prompt-lead">
+              Cuando llegue un lote nuevo, pégalo en tu asistente junto con las capturas, el PDF o el texto.
+              Este prompt filtra los descartes duros, ordena por pago y prioridad y devuelve un top 5 listo para ejecutar.
+            </p>
+            <ul class="prompt-meta" aria-label="Qué incluye el prompt">
+              <li>Descarte duro</li>
+              <li>Top 5 priorizado</li>
+              <li>Descartadas explicadas</li>
+            </ul>
+            <div class="prompt-actions">
+              <button class="prompt-copy-button" id="copy-prompt" type="button" disabled>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v8A2.5 2.5 0 0 0 6.5 17H8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span id="copy-prompt-label">Copiar prompt</span>
+              </button>
+              <p class="prompt-copy-status" id="prompt-copy-status" role="status" aria-live="polite"></p>
+            </div>
+            <p class="prompt-hint">
+              Copia literal, sin formato. El texto vive en
+              <a href="data/prompt-maestro.json" target="_blank" rel="noopener">prompt-maestro.json</a>.
+            </p>
+          </div>
+          <div class="prompt-sheet">
+            <div class="prompt-sheet-head">
+              <span class="prompt-sheet-file"><i aria-hidden="true"></i>prompt-maestro-socpublic.txt</span>
+              <span class="prompt-sheet-tag">Texto completo</span>
+            </div>
+            <pre class="prompt-text" id="prompt-text" role="region" tabindex="0" aria-label="Texto completo del Prompt Maestro SocPublic">Cargando prompt…</pre>
+          </div>
+        </div>
+      </section>
+
       <section class="board shell" id="bitacora" aria-labelledby="board-title">
         <header class="section-heading">
           <div>
@@ -289,10 +326,11 @@
                 <span class="brand-name">Registro</span>
               </span>
             </a>
-            <p>Bitácora personal de tareas SocPublic. El checklist, la evidencia y el siguiente paso, siempre a mano.</p>
+            <p>Bitácora personal de tareas SocPublic. El checklist, la evidencia, el Prompt Maestro y el siguiente paso, siempre a mano.</p>
           </div>
           <nav class="footer-nav" aria-label="Enlaces del pie de página">
             <a href="#checklist">Checklist</a>
+            <a href="#prompt-maestro">Prompt</a>
             <a href="#bitacora">Tareas</a>
             <a href="#como-funciona">Cómo funciona</a>
             <a href="data/tasks.json" target="_blank" rel="noopener">Datos en JSON <span aria-hidden="true">↗</span></a>
@@ -339,7 +377,7 @@
     </div>
 
     <noscript>
-      <p class="noscript">Esta bitácora necesita JavaScript para mostrar el checklist y guardar tus avances.</p>
+      <p class="noscript">Esta bitácora necesita JavaScript para mostrar el checklist, cargar el Prompt Maestro y guardar tus avances.</p>
     </noscript>
   </body>
 </html>

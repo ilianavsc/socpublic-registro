@@ -2,6 +2,7 @@
   "use strict";
 
   const DATA_URL = "data/tasks.json";
+  const PROMPT_URL = "data/prompt-maestro.json";
   const ESTADO_KEY = "socpublic-registro:estado:v1";
   const CHECKLIST_KEY = "socpublic-registro:checklist:v1";
   const EVIDENCE_DB_NAME = "socpublic-registro:evidencias:v1";
@@ -63,6 +64,8 @@
       '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="m8.3 12.2 2.5 2.5 4.9-5.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     chevron:
       '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 9.5 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    copy:
+      '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v8A2.5 2.5 0 0 0 6.5 17H8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   };
 
   const dom = {
@@ -99,6 +102,9 @@
     runbookMeter: document.getElementById("runbook-meter"),
     runbookMeterFill: document.getElementById("runbook-meter-fill"),
     runbookNote: document.getElementById("runbook-note"),
+    promptText: document.getElementById("prompt-text"),
+    promptCopy: document.getElementById("copy-prompt"),
+    promptCopyStatus: document.getElementById("prompt-copy-status"),
     dialog: document.getElementById("shot-dialog"),
     dialogEyebrow: document.getElementById("shot-eyebrow"),
     dialogTitle: document.getElementById("shot-dialog-title"),
@@ -126,6 +132,8 @@
     toastTimer: null,
     undo: null,
     lightboxTrigger: null,
+    prompt: null,
+    promptTimer: null,
   };
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -507,6 +515,136 @@
       reader.onerror = () => reject(reader.error || new Error("No se pudo leer el archivo."));
       reader.readAsDataURL(file);
     });
+  }
+
+  // Prompt Maestro: se carga desde JSON y se copia tal cual, sin recortes ni formato.
+  function resetPromptCopyState() {
+    window.clearTimeout(state.promptTimer);
+    state.promptTimer = null;
+    dom.promptCopy.classList.remove("is-copied", "is-error");
+    dom.promptCopyStatus.classList.remove("is-error");
+    dom.promptCopyStatus.textContent = "";
+    replaceButtonIcon(dom.promptCopy, "copy");
+  }
+
+  async function loadPrompt() {
+    resetPromptCopyState();
+    dom.promptCopy.disabled = true;
+    try {
+      const response = await fetch(PROMPT_URL, { cache: "no-store" });
+      if (!response.ok) throw new Error(`El servidor respondió con HTTP ${response.status}.`);
+      const data = await response.json();
+      if (!data || typeof data.texto !== "string" || data.texto.trim() === "") {
+        throw new Error("El prompt no contiene texto válido.");
+      }
+      state.prompt = data;
+      dom.promptText.textContent = data.texto;
+      dom.promptCopy.disabled = false;
+    } catch (error) {
+      console.error("No se pudo cargar el Prompt Maestro.", error);
+      state.prompt = null;
+      dom.promptText.textContent =
+        "No se pudo cargar el prompt maestro. Recarga la página para intentarlo de nuevo.";
+      dom.promptCopyStatus.textContent = "Prompt no disponible.";
+      dom.promptCopyStatus.classList.add("is-error");
+      dom.promptCopy.disabled = true;
+    }
+  }
+
+  function copyWithCopyEvent(text) {
+    let textarea = null;
+    let copied = false;
+    const handleCopy = (event) => {
+      if (!event.clipboardData) return;
+      event.clipboardData.setData("text/plain", text);
+      event.preventDefault();
+      copied = true;
+    };
+
+    try {
+      document.addEventListener("copy", handleCopy);
+      textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.setAttribute("aria-hidden", "true");
+      textarea.tabIndex = -1;
+      textarea.style.position = "fixed";
+      textarea.style.top = "0";
+      textarea.style.left = "-9999px";
+      textarea.style.opacity = "0";
+      document.body.append(textarea);
+      textarea.focus({ preventScroll: true });
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
+      const executed = document.execCommand("copy");
+      return executed && copied;
+    } catch (error) {
+      console.warn("No se pudo copiar el prompt con el evento copy.", error);
+      return false;
+    } finally {
+      document.removeEventListener("copy", handleCopy);
+      if (textarea) textarea.remove();
+    }
+  }
+
+  async function copyTextToClipboard(text) {
+    // El evento copy con text/plain conserva el texto literal, incluidos los saltos LF,
+    // también en Windows. La API moderna queda como alternativa si execCommand falla.
+    if (copyWithCopyEvent(text)) return true;
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (error) {
+        console.warn("La API del portapapeles también falló.", error);
+      }
+    }
+    return false;
+  }
+
+  function selectPromptText() {
+    const selection = window.getSelection();
+    if (!selection) return;
+    const range = document.createRange();
+    range.selectNodeContents(dom.promptText);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    dom.promptText.focus({ preventScroll: true });
+    dom.promptText.scrollIntoView({
+      block: "nearest",
+      behavior: reducedMotion.matches ? "auto" : "smooth",
+    });
+  }
+
+  async function handleCopyPrompt() {
+    const text = state.prompt?.texto;
+    if (typeof text !== "string" || text.length === 0) return;
+
+    const copied = await copyTextToClipboard(text);
+    window.clearTimeout(state.promptTimer);
+    state.promptTimer = null;
+    dom.promptCopy.classList.remove("is-copied", "is-error");
+    dom.promptCopyStatus.classList.remove("is-error");
+
+    if (copied) {
+      dom.promptCopy.classList.add("is-copied");
+      dom.promptCopyStatus.textContent = "Prompt copiado al portapapeles.";
+      replaceButtonIcon(dom.promptCopy, "check");
+      dom.promptCopy.focus({ preventScroll: true });
+      state.promptTimer = window.setTimeout(() => {
+        dom.promptCopy.classList.remove("is-copied");
+        dom.promptCopyStatus.textContent = "";
+        replaceButtonIcon(dom.promptCopy, "copy");
+        state.promptTimer = null;
+      }, 2800);
+    } else {
+      dom.promptCopy.classList.add("is-error");
+      dom.promptCopyStatus.classList.add("is-error");
+      dom.promptCopyStatus.textContent =
+        "No se pudo copiar automáticamente. Selecciona el texto y pulsa Ctrl+C.";
+      replaceButtonIcon(dom.promptCopy, "copy");
+      selectPromptText();
+    }
   }
 
   function getTask(id) {
@@ -1959,6 +2097,7 @@
     state.loading = true;
     state.loaded = false;
     showLoading();
+    void loadPrompt();
 
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 15000);
@@ -2000,6 +2139,7 @@
     dom.runbookList.addEventListener("input", handleRunbookInput);
     dom.runbookList.addEventListener("focusout", handleRunbookFocusOut);
     dom.nextRun.addEventListener("click", handleNextRun);
+    dom.promptCopy.addEventListener("click", handleCopyPrompt);
     dom.retryLoad.addEventListener("click", loadTasks);
     dom.resetView.addEventListener("click", () => {
       state.filter = "todas";

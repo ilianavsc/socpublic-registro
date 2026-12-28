@@ -1,6 +1,6 @@
 # SocPublic Registro
 
-Bitácora personal y checklist ejecutable de tareas SocPublic: una página estática, sin build ni servidor propio, para seguir la ruta de trabajo, marcar pasos, adjuntar evidencias y cerrar cada tarea solo cuando la comprobación esté completa.
+Bitácora personal, checklist ejecutable y Prompt Maestro de tareas SocPublic: una página estática, sin build ni servidor propio, para seguir la ruta de trabajo, marcar pasos, adjuntar evidencias, cerrar cada tarea solo cuando la comprobación esté completa y seleccionar el próximo lote con un prompt listo para copiar.
 
 **URL pública:** <https://ilianavsc.github.io/socpublic-registro/>
 
@@ -17,6 +17,7 @@ Bitácora personal y checklist ejecutable de tareas SocPublic: una página está
 - **Deshacer** inmediatamente después de cerrar o reabrir una tarea.
 - **Biblioteca de referencia**: las 5 tarjetas con ID, título, pago, plazos, repetición, pasos, informe, captura original y enlace al recurso. Filtro por estado (todas, seleccionadas, hechas), orden por pago y restablecer vista.
 - **Resumen en vivo**: tareas hechas, importes, próximo paso, progreso y visor de capturas.
+- **Prompt Maestro SocPublic**: sección con fondo azul propio que muestra el prompt completo desde JSON y un botón **«Copiar prompt»** que copia el texto literal, con confirmación accesible y método alternativo si la API del portapapeles no está disponible.
 - **Todo local**: estados, checklist, respuestas y capturas se guardan en este navegador. No hay backend, cuentas, analítica ni peticiones a terceros.
 - Diseño adaptable a escritorio, tableta y móvil; foco visible, teclado, etiquetas semánticas, avisos accesibles y respeto por `prefers-reduced-motion`.
 - Fuentes autoalojadas (sin CDN): Fraunces, DM Sans y JetBrains Mono.
@@ -29,6 +30,7 @@ Bitácora personal y checklist ejecutable de tareas SocPublic: una página está
 ├── styles.css                 # Diseño, animaciones y adaptación
 ├── app.js                     # Checklist, estados, evidencias, filtros y visor
 ├── data/
+│   ├── prompt-maestro.json    # Prompt Maestro: título y texto literal
 │   └── tasks.json             # Fuente de verdad de las tareas y comprobaciones
 ├── assets/
 │   ├── favicon.svg
@@ -42,6 +44,23 @@ Bitácora personal y checklist ejecutable de tareas SocPublic: una página está
 ├── .nojekyll
 └── README.md
 ```
+
+## Prompt Maestro SocPublic
+
+El texto que se muestra y se copia vive en [`data/prompt-maestro.json`](data/prompt-maestro.json):
+
+```json
+{
+  "id": "prompt-maestro-socpublic",
+  "titulo": "Prompt Maestro SocPublic",
+  "texto": "Actúa como selector de tareas para SocPublic..."
+}
+```
+
+- El botón **«Copiar prompt»** deposita el valor exacto de `texto` mediante un evento `copy` con `text/plain`, sin añadir saltos de línea, espacios ni formato. Así se conservan también los saltos LF en Windows. Si ese método no está disponible o falla, recurre a `navigator.clipboard.writeText()`; el portapapeles del sistema puede normalizar los saltos a CRLF en esa alternativa.
+- Al copiar, el botón y el estado accesible (`role="status"`) confirman «Prompt copiado al portapapeles.» durante unos segundos. Si todos los métodos fallan, se avisa y se selecciona el texto visible para copiarlo manualmente.
+- El texto se muestra íntegro en un `<pre>` con desplazamiento interno. Para cambiar el prompt, edita únicamente `texto` en el JSON; no hace falta tocar HTML ni JS. Conserva los saltos de línea y la puntuación tal como quieras que se copien.
+- La sección se carga de forma independiente al checklist: si el JSON del prompt fallara, el resto de la página sigue funcionando y el botón permanece desactivado con un aviso.
 
 ## Actualizar las tareas
 
