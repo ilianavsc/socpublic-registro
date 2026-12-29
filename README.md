@@ -1,22 +1,20 @@
 # SocPublic Registro
 
-Bitácora personal, checklist ejecutable y Prompt Maestro para las tareas de SocPublic. El registro está reiniciado: hay **1 tarea seleccionada** (`#3147549`, Registro Hotskins) y **4 espacios pendientes** en la biblioteca.
+Bitácora personal, checklist ejecutable y Prompt Maestro para las tareas de SocPublic. Estado actual: **1 tarea seleccionada** (`#3203236`, Suscribirte al canal), **4 espacios pendientes** y **1 tarea descartada** (`#3147549`, `descartada_enlace_roto`) conservada en el archivo de descartes.
 
 **URL pública:** <https://ilianavsc.github.io/socpublic-registro/>
 
 ## Qué incluye
 
-- **5 espacios de registro**: 1 tarea seleccionada y 4 espacios vacíos con estado `pendiente`.
-- **Filtros por estado**: Todas (5), Seleccionadas (1), Pendientes (4) y Hechas (0). La biblioteca muestra la tarea activa y, debajo, los huecos pendientes ordenados por su número de espacio. El orden por pago se aplica a las tareas activas.
-- **Checklist ejecutable** para la tarea seleccionada: 6 pasos marcables, progreso en vivo y cierre bloqueado hasta completar todos los pasos y las comprobaciones obligatorias.
-- **Comprobaciones de entrega** de #3147549:
-  - Captura 1: 150 monedas acreditadas (obligatoria).
-  - Captura 2: gasto exitoso en el sitio (obligatoria).
-  - URL del sitio o de Bonuses (opcional).
-  - Cuenta/correo y detalle del gasto (opcional).
+- **5 plazas**: 1 tarea seleccionada (`#3203236`) y 4 espacios vacíos con estado `pendiente`.
+- **Archivo de descartes**: `#3147549` se conserva con estado `descartada_enlace_roto`. Se puede consultar en el filtro **Descartadas**, con la etiqueta «Descartada · Enlace roto». No ocupa una de las 5 plazas, no aparece en el checklist y no suma en los contadores ni en los importes.
+- **Filtros por estado**: Todas (5), Seleccionadas (1), Pendientes (4), Hechas (0) y Descartadas (1). «Todas» muestra las 5 plazas activas/pendientes; el archivo de descartes se consulta en su propio filtro.
+- **Checklist ejecutable** de `#3203236`: 2 pasos marcables, progreso en vivo y cierre bloqueado hasta completar la captura obligatoria.
+- **Comprobación de entrega** de `#3203236`: una captura de pantalla donde se vean la suscripción al canal y la reacción en la publicación (obligatoria).
+- **Pago no indicado**: la captura de `#3203236` no muestra importe; el registro lo muestra como «No indicado» y no inventa una cifra. Los totales económicos no lo suman.
 - **Cierre y reapertura**: «Marcar como hecha» se activa cuando el checklist está completo. Al cerrar, la ruta activa se marca como completada; puedes reabrir la tarea conservando sus pasos y capturas. Existe «Deshacer» inmediato.
-- **Progreso independiente de los huecos**: el resumen y la ruta cuentan la tarea activa (1). Los 4 espacios pendientes no bloquean la ruta ni cuentan como tareas hechas; se muestran como «1 de 5 seleccionadas · 4 pendientes».
-- **Prompt Maestro SocPublic** actualizado con las reglas duras actuales, texto completo visible y botón **«Copiar prompt»** que copia literalmente el texto vigente de `data/prompt-maestro.json`.
+- **Progreso independiente de los huecos y descartes**: el resumen y la ruta cuentan solo la tarea activa (1). Los 4 espacios pendientes no bloquean la ruta ni cuentan como tareas hechas; las tareas descartadas tampoco.
+- **Prompt Maestro SocPublic** con las reglas duras actuales, texto completo visible y botón **«Copiar prompt»** que copia literalmente el texto de `data/prompt-maestro.json`.
 - **Visor de capturas**: amplía la captura de referencia de la tarea y las evidencias que adjuntes.
 - **Todo local**: estados, checklist, respuestas y capturas se guardan en este navegador. No hay backend, cuentas, analítica ni peticiones a terceros.
 - Diseño adaptable, teclado, foco visible, etiquetas semánticas, avisos accesibles y respeto por `prefers-reduced-motion`.
@@ -24,12 +22,13 @@ Bitácora personal, checklist ejecutable y Prompt Maestro para las tareas de Soc
 
 ## Estado actual del registro
 
-| Espacio | Estado | Contenido |
+| Plaza | Estado | Contenido |
 | --- | --- | --- |
-| 01 | `seleccionada` | `#3147549` · Registro Hotskins · 14,00 ₽ · 30 minutos para informar |
-| 02–05 | `pendiente` | Vacíos |
+| 01 | `seleccionada` | `#3203236` · Suscribirte al canal · pago no indicado · 5 minutos para informar |
+| 02–05 | `pendiente` | Vacías |
+| Archivo | `descartada_enlace_roto` | `#3147549` · Registro Hotskins · 14,00 ₽ · enlace roto |
 
-Las tareas y capturas anteriores (`2472355`, `3090986`, `3032318`, `2553644`, `2943172`; y la referencia a `3200194`) se eliminaron del JSON y de `assets/tasks/`. La única captura de referencia actual es `assets/tasks/3147549.png`.
+Las tareas y capturas anteriores (`2472355`, `3090986`, `3032318`, `2553644`, `2943172`; y la referencia a `3200194`) se eliminaron del registro. Se conservan `assets/tasks/3147549.png` (para la ficha descartada) y `assets/tasks/3203236.png` (tarea activa).
 
 ## Estructura
 
@@ -40,12 +39,13 @@ Las tareas y capturas anteriores (`2472355`, `3090986`, `3032318`, `2553644`, `2
 ├── app.js                     # Checklist, estados, evidencias, filtros y visor
 ├── data/
 │   ├── prompt-maestro.json    # Prompt Maestro: título y texto literal
-│   └── tasks.json             # 1 tarea activa + 4 espacios pendientes
+│   └── tasks.json             # 1 activa + 4 espacios + 1 descartada
 ├── assets/
 │   ├── favicon.svg
 │   ├── fonts/                 # Fuentes WOFF2 y licencias OFL
 │   └── tasks/
-│       └── 3147549.png        # Captura de Registro Hotskins
+│       ├── 3203236.png        # Captura de Suscribirte al canal
+│       └── 3147549.png        # Captura archivada de Registro Hotskins
 ├── .nojekyll
 └── README.md
 ```
@@ -66,58 +66,31 @@ Se mantienen la sección de rojos (penalizan, no descartan), la priorización po
 
 ## Actualizar las tareas
 
-Edita [`data/tasks.json`](data/tasks.json). Una tarea activa tiene esta forma:
+Edita [`data/tasks.json`](data/tasks.json). La tarea activa actual tiene esta forma:
 
 ```json
 {
-  "id": "3147549",
-  "titulo": "Registro Hotskins",
-  "pago": "14,00 ₽",
+  "id": "3203236",
+  "titulo": "Suscribirte al canal",
+  "pago": "No indicado",
   "estado": "seleccionada",
   "prioridad": 1,
-  "tiempo_informe": "30 minutos",
+  "tiempo_informe": "5 minutos",
   "repeticion": "No indicada",
-  "enlace": "https://long-voyage.com/?l=1889813",
+  "enlace": "https://t.me/tarsko",
   "pasos": [
-    "Abrir https://long-voyage.com/?l=1889813 en la barra de direcciones",
-    "Registrarse por correo",
-    "Ir a Bonuses (Бонусы)",
-    "Vincular Telegram desde la app de escritorio",
-    "Reclamar el bono de 150 monedas",
-    "Gastar las 150 monedas en el sitio"
+    "Suscribirse a https://t.me/tarsko",
+    "Poner cualquier reacción en la publicación"
   ],
-  "informe": "Captura 1: 150 monedas acreditadas. Captura 2: gasto exitoso en el sitio.",
-  "imagen": "assets/tasks/3147549.png",
+  "informe": "Captura de pantalla donde se vea la suscripción y la reacción.",
+  "imagen": "assets/tasks/3203236.png",
   "comprobaciones": [
     {
-      "id": "captura-150",
+      "id": "captura-suscripcion",
       "tipo": "captura",
-      "etiqueta": "Captura 1 · 150 monedas acreditadas",
-      "ayuda": "Sube la captura donde se vean las 150 monedas acreditadas tras reclamar el bono.",
+      "etiqueta": "Captura · Suscripción y reacción",
+      "ayuda": "Sube la captura donde se vean la suscripción al canal y la reacción en la publicación.",
       "requerido": true
-    },
-    {
-      "id": "captura-gasto",
-      "tipo": "captura",
-      "etiqueta": "Captura 2 · Gasto exitoso",
-      "ayuda": "Sube la captura donde se vea que las 150 monedas se gastaron con éxito en el sitio.",
-      "requerido": true
-    },
-    {
-      "id": "url-sitio",
-      "tipo": "url",
-      "etiqueta": "Enlace del sitio o de Bonuses",
-      "marcador": "https://long-voyage.com/?l=1889813",
-      "ayuda": "Opcional. Puedes guardar la URL que usaste.",
-      "requerido": false
-    },
-    {
-      "id": "respuesta-cuenta",
-      "tipo": "respuesta",
-      "etiqueta": "Cuenta o correo y detalle del gasto",
-      "marcador": "Ej.: correo@… · gasto en …",
-      "ayuda": "Opcional. Te ayudará a recordar con qué cuenta hiciste el registro.",
-      "requerido": false
     }
   ]
 }
@@ -145,11 +118,12 @@ Un espacio vacío se representa así (sin id y con los campos de texto y listas 
 Reglas:
 
 - Las tareas activas (`estado`: `seleccionada` o `hecha`) deben tener `id` único y todos los campos obligatorios. Se muestran en el checklist y en la biblioteca; los filtros, el resumen, la ruta y el orden por pago operan sobre ellas.
-- Los espacios `pendiente` no llevan `id` ni contenido. Aparecen al final de la biblioteca (y en el filtro **Pendientes**), pero no en el checklist ni en la ruta activa. Para convertirlos en tarea, rellena sus campos, asígnale un `id` y cambia `estado` a `seleccionada`.
-- `prioridad` ordena las tareas activas y los espacios pendientes.
+- Los espacios `pendiente` no llevan `id` ni contenido. Aparecen al final de la biblioteca (y en **Pendientes**), pero no en el checklist ni en la ruta activa.
+- Para **descartar** una tarea, conserva su objeto completo, su `id` y su captura, y cambia `estado` por un valor que empiece por `descartada_` (por ejemplo `descartada_enlace_roto`). La app lo interpreta como descarte: la ficha pasa a **Descartadas**, con la etiqueta legible «Descartada · Enlace roto», y queda fuera de las 5 plazas, del checklist, de los totales y del orden por pago. El estado literal se conserva en `data/estado` de la tarjeta y en el pie de la ficha.
+- `prioridad` ordena las tareas activas y los espacios pendientes. El archivo de descartes se muestra en el orden del JSON.
 - `comprobaciones` admite tipos `captura`, `url` y `respuesta`; solo las marcadas con `"requerido": true` bloquean el cierre. Las capturas de evidencia se guardan en IndexedDB (máximo 12 MB por imagen); las URL se validan y normalizan; las respuestas son texto libre.
 - Si cambias la captura de referencia de una tarea, actualiza también `IMAGE_SIZES` en `app.js` (no es obligatorio para que funcione).
-- Los avances guardados de IDs que ya no están en `tasks.json` no se muestran en el registro nuevo. Para empezar de cero en un navegador con datos antiguos, usa las instrucciones de limpieza de la sección siguiente.
+- Los avances guardados de IDs que ya no están en `tasks.json` no se muestran en el registro. Los de una tarea descartada tampoco se cargan en el checklist activo. Para empezar de cero en un navegador con datos antiguos, usa las instrucciones de limpieza de la sección siguiente.
 
 ## Dónde se guarda el avance
 
@@ -187,4 +161,4 @@ El sitio se publica desde la rama `main` mediante GitHub Pages. Al ser 100 % est
 ## Créditos
 
 - Tipografías [DM Sans](https://fonts.google.com/specimen/DM+Sans), [Fraunces](https://fonts.google.com/specimen/Fraunces) y [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono), autoalojadas bajo SIL Open Font License 1.1. Las licencias están en `assets/fonts/`.
-- Captura y datos de la tarea: facilitados por la persona propietaria de esta bitácora.
+- Captura y datos de las tareas: facilitados por la persona propietaria de esta bitácora.

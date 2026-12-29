@@ -1072,9 +1072,26 @@ button {
   --tone-ink: #76550e;
 }
 
+.task-card[data-id="3203236"] {
+  --tone: #e9e2ff;
+  --tone-ink: #4e3a94;
+}
+
 .task-card[data-status="hecha"] {
   border-color: rgba(20, 35, 29, 0.34);
   background: #fdfbf4;
+}
+
+.task-card[data-status="descartada"] {
+  --tone: #ede9de;
+  --tone-ink: #5e5548;
+  border-style: dashed;
+  border-color: rgba(20, 35, 29, 0.25);
+  background: #fbf8f0;
+}
+
+.task-card[data-status="descartada"] .task-title {
+  color: var(--ink-2);
 }
 
 .task-media {
@@ -1315,6 +1332,16 @@ button {
   height: 12px;
 }
 
+.status-badge[data-status="descartada"] {
+  color: #8a321a;
+  background: rgba(255, 107, 74, 0.15);
+  white-space: normal;
+}
+
+.status-badge[data-status="descartada"] .status-dot {
+  background: #a43d23;
+}
+
 .task-id {
   color: var(--muted);
   font-family: var(--mono);
@@ -1509,6 +1536,28 @@ button {
   margin-top: auto;
   padding-top: 18px;
   border-top: 1px solid var(--line);
+}
+
+.task-footer-discarded {
+  border-top-color: rgba(138, 50, 26, 0.18);
+}
+
+.discard-note {
+  margin: 0;
+  color: #8a321a;
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.discard-code {
+  padding: 5px 8px;
+  border-radius: 7px;
+  color: #6e2f1e;
+  background: rgba(255, 107, 74, 0.11);
+  font-family: var(--mono);
+  font-size: 10px;
+  overflow-wrap: anywhere;
 }
 
 .source-link {
@@ -4174,6 +4223,10 @@ textarea.field-input {
 
   .filter-button {
     flex: 1 1 calc(50% - 2px);
+  }
+
+  .filter-button[data-filter="descartada"] {
+    flex-basis: 100%;
   }
 
   .slot-card {

@@ -13,6 +13,7 @@
     SELECTED: "seleccionada",
     DONE: "hecha",
   });
+  const DISCARDED_PREFIX = "descartada";
   const STATUS_LABEL = Object.freeze({
     seleccionada: "Seleccionada",
     hecha: "Hecha",
@@ -26,11 +27,12 @@
     "pago-desc": "de mayor a menor pago",
     "pago-asc": "de menor a mayor pago",
   });
-  const FILTER_VALUES = ["todas", "seleccionada", "pendiente", "hecha"];
+  const FILTER_VALUES = ["todas", "seleccionada", "pendiente", "hecha", "descartada"];
 
   // Dimensiones de las capturas para reservar su espacio antes de que carguen.
   const IMAGE_SIZES = Object.freeze({
     "3147549": [1483, 1384],
+    "3203236": [655, 533],
   });
 
   const ICONS = {
@@ -230,6 +232,20 @@
     return value === STATUS.DONE ? STATUS.DONE : STATUS.SELECTED;
   }
 
+  function isDiscardStatus(value) {
+    return typeof value === "string" && value.trim().toLowerCase().startsWith(DISCARDED_PREFIX);
+  }
+
+  function discardStatusLabel(value) {
+    const reason = String(value)
+      .trim()
+      .replace(/^descartada(?:[_-]|$)/i, "")
+      .replace(/[_-]+/g, " ")
+      .trim();
+    if (!reason) return "Descartada";
+    return `Descartada · ${reason.charAt(0).toUpperCase()}${reason.slice(1)}`;
+  }
+
   function sanitizeId(value) {
     return String(value).replace(/[^a-zA-Z0-9_-]/g, "-");
   }
@@ -278,7 +294,12 @@
       const rawPriority = Number(raw.prioridad);
       const prioridad = Number.isInteger(rawPriority) && rawPriority > 0 ? rawPriority : index + 1;
       const id = raw.id === null || raw.id === undefined ? "" : String(raw.id).trim();
-      const rawEstado = raw.estado === "pendiente" ? "pendiente" : normalizeStatus(raw.estado);
+      const rawEstadoText = raw.estado === null || raw.estado === undefined ? "" : String(raw.estado).trim();
+      const rawEstado = rawEstadoText === "pendiente"
+        ? "pendiente"
+        : isDiscardStatus(rawEstadoText)
+          ? rawEstadoText.toLowerCase()
+          : normalizeStatus(rawEstadoText);
 
       if (rawEstado === "pendiente") {
         const filledText = emptyTextFields.some(
@@ -308,6 +329,7 @@
           pagoNumerico: 0,
           orden: index,
           isPlaceholder: true,
+          isDiscarded: false,
         };
       }
 
@@ -369,6 +391,7 @@
         pagoNumerico: parseRub(raw.pago),
         orden: index,
         isPlaceholder: false,
+        isDiscarded: isDiscardStatus(rawEstado),
       };
     });
   }
@@ -419,7 +442,7 @@
     const result = new Map();
 
     for (const task of tasks) {
-      if (task.isPlaceholder) continue;
+      if (task.isPlaceholder || task.isDiscarded) continue;
       const saved = source[task.id] && typeof source[task.id] === "object" ? source[task.id] : {};
       const savedSteps = Array.isArray(saved.pasos) ? saved.pasos : [];
       const savedFields = saved.campos && typeof saved.campos === "object" ? saved.campos : {};
@@ -448,7 +471,7 @@
     try {
       const snapshot = {};
       for (const task of state.tasks) {
-        if (task.isPlaceholder) continue;
+        if (task.isPlaceholder || task.isDiscarded) continue;
         const checklist = state.checklists.get(task.id) || emptyChecklist(task);
         snapshot[task.id] = {
           pasos: checklist.pasos,
@@ -690,15 +713,24 @@
   }
 
   function getActiveTasks() {
-    return state.tasks.filter((task) => !task.isPlaceholder);
+    return state.tasks.filter((task) => !task.isPlaceholder && !task.isDiscarded);
   }
 
   function getPendingSlots() {
     return state.tasks.filter((task) => task.isPlaceholder);
   }
 
+  function getBoardSlots() {
+    return state.tasks.filter((task) => !task.isDiscarded);
+  }
+
+  function getDiscardedTasks() {
+    return state.tasks.filter((task) => task.isDiscarded);
+  }
+
   function getBoardStatus(task) {
     if (task.isPlaceholder) return "pendiente";
+    if (task.isDiscarded) return "descartada";
     return state.statuses.get(task.id) === STATUS.DONE ? STATUS.DONE : STATUS.SELECTED;
   }
 
@@ -791,17 +823,22 @@
   }
 
   function getCounts() {
-    const counts = { todas: state.tasks.length, seleccionada: 0, pendiente: 0, hecha: 0 };
+    const counts = { todas: 0, seleccionada: 0, pendiente: 0, hecha: 0, descartada: 0 };
     for (const task of state.tasks) {
       if (task.isPlaceholder) counts.pendiente += 1;
+      else if (task.isDiscarded) counts.descartada += 1;
       else if (state.statuses.get(task.id) === STATUS.DONE) counts.hecha += 1;
       else counts.seleccionada += 1;
+      if (!task.isDiscarded) counts.todas += 1;
     }
     return counts;
   }
 
   function getVisibleTasks() {
-    const visible = state.tasks.filter(
+    if (state.filter === "descartada") {
+      return [...getDiscardedTasks()].sort((a, b) => a.orden - b.orden);
+    }
+    const visible = getBoardSlots().filter(
       (task) => state.filter === "todas" || getBoardStatus(task) === state.filter,
     );
     const active = visible.filter((task) => !task.isPlaceholder);
@@ -829,7 +866,7 @@
   }
 
   function updateSummary() {
-    const allSlots = state.tasks.length;
+    const allSlots = getBoardSlots().length;
     const activeTasks = getActiveTasks();
     const total = activeTasks.length;
     const doneTasks = activeTasks.filter((task) => state.statuses.get(task.id) === STATUS.DONE);
@@ -898,7 +935,12 @@
     let actionLabel = "Ver todas las tareas";
     let action = "filter-todas";
 
-    if (state.tasks.length === 0) {
+    if (state.filter === "descartada" && counts.descartada === 0) {
+      title = "No hay tareas descartadas.";
+      copy = "Las tareas descartadas se conservan aquí como registro, fuera de las 5 plazas.";
+      actionLabel = "Ver todas";
+      action = "filter-todas";
+    } else if (counts.todas === 0) {
       title = "La bitácora está vacía.";
       copy = "Añade tareas en data/tasks.json para empezar a llevar tu registro.";
       actionLabel = "Recargar";
@@ -924,6 +966,9 @@
     } else if (state.filter === "hecha") {
       title = "No hay tareas hechas.";
       copy = "Prueba con otro estado o vuelve a ver todas las tareas.";
+    } else if (state.filter === "descartada") {
+      title = "No hay tareas descartadas.";
+      copy = "Las tareas descartadas se conservan aquí como registro, fuera de las 5 plazas.";
     }
 
     dom.emptyTitle.textContent = title;
@@ -933,8 +978,18 @@
   }
 
   function updateResults(visibleCount) {
-    const total = state.tasks.length;
-    dom.results.textContent = `Mostrando ${visibleCount} de ${total} ${total === 1 ? "espacio" : "espacios"} · ${SORT_COPY[state.sort]}`;
+    const counts = getCounts();
+    const showingDiscards = state.filter === "descartada";
+    const total = showingDiscards ? counts.descartada : counts.todas;
+    const noun = showingDiscards
+      ? total === 1
+        ? "descartada"
+        : "descartadas"
+      : total === 1
+        ? "espacio"
+        : "espacios";
+    const suffix = showingDiscards ? "archivo de descartes" : SORT_COPY[state.sort];
+    dom.results.textContent = `Mostrando ${visibleCount} de ${total} ${noun} · ${suffix}`;
     dom.resetView.hidden = state.filter === "todas" && state.sort === "pago-desc";
   }
 
@@ -973,7 +1028,12 @@
   }
 
   function createTaskCard(task, index) {
-    const status = state.statuses.get(task.id) === STATUS.DONE ? STATUS.DONE : STATUS.SELECTED;
+    const isDiscarded = task.isDiscarded;
+    const status = isDiscarded
+      ? "descartada"
+      : state.statuses.get(task.id) === STATUS.DONE
+        ? STATUS.DONE
+        : STATUS.SELECTED;
     const isDone = status === STATUS.DONE;
     const safeId = sanitizeId(task.id);
     const titleId = `task-title-${safeId}`;
@@ -1032,9 +1092,17 @@
 
     const statusBadge = createElement(
       "span",
-      { class: "status-badge", "data-status": status },
+      {
+        class: "status-badge",
+        "data-status": status,
+        title: isDiscarded ? task.estado : null,
+      },
       isDone ? createIcon("check") : createElement("span", { class: "status-dot", "aria-hidden": "true" }),
-      createElement("span", { class: "status-text" }, STATUS_LABEL[status]),
+      createElement(
+        "span",
+        { class: "status-text" },
+        isDiscarded ? discardStatusLabel(task.estado) : STATUS_LABEL[status],
+      ),
     );
 
     const taskId = createElement(
@@ -1107,40 +1175,54 @@
 
     const details = createElement("div", { class: "task-details" }, steps, report);
 
-    const href = safeHttpUrl(task.enlace);
-    const sourceLink = href
-      ? createElement(
-          "a",
-          {
-            class: "source-link",
-            href,
-            target: "_blank",
-            rel: "noopener noreferrer",
-            title: "Abrir enlace en una pestaña nueva",
-          },
-          "Abrir recurso",
-          createIcon("external"),
-        )
-      : createElement("span", { class: "source-link" }, "Enlace no disponible");
+    let footer;
+    if (isDiscarded) {
+      footer = createElement(
+        "div",
+        { class: "task-footer task-footer-discarded" },
+        createElement(
+          "p",
+          { class: "discard-note" },
+          "Enlace roto · fuera de la ruta activa y de las 5 plazas.",
+        ),
+        createElement("code", { class: "discard-code", title: "Estado en data/tasks.json" }, task.estado),
+      );
+    } else {
+      const href = safeHttpUrl(task.enlace);
+      const sourceLink = href
+        ? createElement(
+            "a",
+            {
+              class: "source-link",
+              href,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              title: "Abrir enlace en una pestaña nueva",
+            },
+            "Abrir recurso",
+            createIcon("external"),
+          )
+        : createElement("span", { class: "source-link" }, "Enlace no disponible");
 
-    const checklistButton = createElement(
-      "button",
-      {
-        class: "checklist-link",
-        type: "button",
-        "data-open-checklist": task.id,
-        "aria-label": `Abrir checklist de la tarea ${task.id}: ${task.titulo}`,
-      },
-      createIcon("list"),
-      createElement("span", {}, isDone ? "Revisar checklist" : "Abrir checklist"),
-    );
+      const checklistButton = createElement(
+        "button",
+        {
+          class: "checklist-link",
+          type: "button",
+          "data-open-checklist": task.id,
+          "aria-label": `Abrir checklist de la tarea ${task.id}: ${task.titulo}`,
+        },
+        createIcon("list"),
+        createElement("span", {}, isDone ? "Revisar checklist" : "Abrir checklist"),
+      );
 
-    const footer = createElement(
-      "div",
-      { class: "task-footer" },
-      sourceLink,
-      checklistButton,
-    );
+      footer = createElement(
+        "div",
+        { class: "task-footer" },
+        sourceLink,
+        checklistButton,
+      );
+    }
 
     const body = createElement(
       "div",
@@ -1163,6 +1245,7 @@
         class: "task-card",
         "data-id": task.id,
         "data-status": status,
+        "data-estado": task.estado,
         "aria-labelledby": titleId,
       },
       media,
@@ -1565,7 +1648,7 @@
 
   function refreshRunbookOverview() {
     const total = getActiveTasks().length;
-    const allSlots = state.tasks.length;
+    const allSlots = getBoardSlots().length;
     const pendingSlots = getPendingSlots().length;
     const done = getActiveTasks().filter((task) => state.statuses.get(task.id) === STATUS.DONE).length;
     const next = getNextTask();
@@ -2046,14 +2129,18 @@
   function openReference(taskId, trigger) {
     const task = getTask(taskId);
     if (!task) return;
-    const status = state.statuses.get(taskId) === STATUS.DONE ? STATUS.DONE : STATUS.SELECTED;
+    const label = task.isDiscarded
+      ? discardStatusLabel(task.estado)
+      : state.statuses.get(taskId) === STATUS.DONE
+        ? STATUS_LABEL[STATUS.DONE]
+        : STATUS_LABEL[STATUS.SELECTED];
     openDialog({
       eyebrow: "Captura original",
       title: task.titulo,
       src: task.imagen,
       alt: `Captura original de la tarea ${task.id}: ${task.titulo}`,
-      meta: `Tarea N.º ${task.id} · Referencia · ${STATUS_LABEL[status]}`,
-      href: safeHttpUrl(task.enlace),
+      meta: `Tarea N.º ${task.id} · Referencia · ${label}`,
+      href: task.isDiscarded ? null : safeHttpUrl(task.enlace),
       trigger,
     });
   }
@@ -2255,7 +2342,7 @@
       if (!response.ok) throw new Error(`El servidor respondió con HTTP ${response.status}.`);
       const payload = await response.json();
       const tasks = normalizeTasks(payload);
-      const activeTasks = tasks.filter((task) => !task.isPlaceholder);
+      const activeTasks = tasks.filter((task) => !task.isPlaceholder && !task.isDiscarded);
       const [storedStatuses, evidence] = await Promise.all([Promise.resolve(readStoredStatuses()), evidencePromise]);
 
       state.tasks = tasks;
