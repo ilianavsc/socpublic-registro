@@ -26,15 +26,11 @@
     "pago-desc": "de mayor a menor pago",
     "pago-asc": "de menor a mayor pago",
   });
-  const FILTER_VALUES = ["todas", "seleccionada", "hecha"];
+  const FILTER_VALUES = ["todas", "seleccionada", "pendiente", "hecha"];
 
   // Dimensiones de las capturas para reservar su espacio antes de que carguen.
   const IMAGE_SIZES = Object.freeze({
-    "2472355": [1176, 1384],
-    "3090986": [1173, 1062],
-    "3032318": [1181, 1069],
-    "2943172": [1180, 1189],
-    "2553644": [1182, 1243],
+    "3147549": [1483, 1384],
   });
 
   const ICONS = {
@@ -66,6 +62,8 @@
       '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 9.5 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     copy:
       '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v8A2.5 2.5 0 0 0 6.5 17H8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    plus:
+      '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   };
 
   const dom = {
@@ -88,9 +86,12 @@
     progressTitle: document.getElementById("progress-title"),
     progressDetail: document.getElementById("progress-detail"),
     statDone: document.getElementById("stat-done"),
+    statDoneTotal: document.getElementById("stat-done-total"),
     statEarned: document.getElementById("stat-earned"),
     statPending: document.getElementById("stat-pending"),
+    overviewSlots: document.getElementById("overview-slots"),
     runbook: document.getElementById("checklist"),
+    checklistIntro: document.getElementById("checklist-intro"),
     runbookList: document.getElementById("runbook-list"),
     runbookConsole: document.querySelector(".runbook-console"),
     nextRun: document.getElementById("next-run"),
@@ -267,13 +268,49 @@
       "informe",
       "imagen",
     ];
+    const emptyTextFields = ["titulo", "pago", "tiempo_informe", "repeticion", "enlace", "informe", "imagen"];
 
     return payload.map((raw, index) => {
       if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
         throw new TypeError(`La tarea en la posición ${index + 1} no es un objeto válido.`);
       }
 
+      const rawPriority = Number(raw.prioridad);
+      const prioridad = Number.isInteger(rawPriority) && rawPriority > 0 ? rawPriority : index + 1;
       const id = raw.id === null || raw.id === undefined ? "" : String(raw.id).trim();
+      const rawEstado = raw.estado === "pendiente" ? "pendiente" : normalizeStatus(raw.estado);
+
+      if (rawEstado === "pendiente") {
+        const filledText = emptyTextFields.some(
+          (field) => raw[field] !== null && raw[field] !== undefined && String(raw[field]).trim() !== "",
+        );
+        const filledSteps = Array.isArray(raw.pasos) && raw.pasos.length > 0;
+        const filledChecks = Array.isArray(raw.comprobaciones) && raw.comprobaciones.length > 0;
+        if (id || filledText || filledSteps || filledChecks) {
+          throw new TypeError(
+            `El espacio pendiente en la posición ${index + 1} debe estar vacío y sin id. Para convertirlo en tarea, añade su id y cambia estado a "seleccionada".`,
+          );
+        }
+        return {
+          key: `slot-${prioridad}-${index}`,
+          id: "",
+          titulo: "",
+          pago: "",
+          estado: "pendiente",
+          prioridad,
+          tiempoInforme: "",
+          repeticion: "",
+          enlace: "",
+          pasos: [],
+          informe: "",
+          imagen: "",
+          comprobaciones: [],
+          pagoNumerico: 0,
+          orden: index,
+          isPlaceholder: true,
+        };
+      }
+
       if (!id) throw new TypeError(`La tarea en la posición ${index + 1} no tiene id.`);
       if (seenIds.has(id)) throw new TypeError(`El id ${id} está repetido en data/tasks.json.`);
       seenIds.add(id);
@@ -315,14 +352,12 @@
         };
       });
 
-      const rawPriority = Number(raw.prioridad);
-      const prioridad = Number.isInteger(rawPriority) && rawPriority > 0 ? rawPriority : index + 1;
-
       return {
+        key: id,
         id,
         titulo: String(raw.titulo),
         pago: String(raw.pago),
-        estado: normalizeStatus(raw.estado),
+        estado: rawEstado,
         prioridad,
         tiempoInforme: String(raw.tiempo_informe),
         repeticion: String(raw.repeticion),
@@ -333,6 +368,7 @@
         comprobaciones,
         pagoNumerico: parseRub(raw.pago),
         orden: index,
+        isPlaceholder: false,
       };
     });
   }
@@ -383,6 +419,7 @@
     const result = new Map();
 
     for (const task of tasks) {
+      if (task.isPlaceholder) continue;
       const saved = source[task.id] && typeof source[task.id] === "object" ? source[task.id] : {};
       const savedSteps = Array.isArray(saved.pasos) ? saved.pasos : [];
       const savedFields = saved.campos && typeof saved.campos === "object" ? saved.campos : {};
@@ -411,6 +448,7 @@
     try {
       const snapshot = {};
       for (const task of state.tasks) {
+        if (task.isPlaceholder) continue;
         const checklist = state.checklists.get(task.id) || emptyChecklist(task);
         snapshot[task.id] = {
           pasos: checklist.pasos,
@@ -651,8 +689,21 @@
     return state.tasks.find((task) => task.id === id) || null;
   }
 
+  function getActiveTasks() {
+    return state.tasks.filter((task) => !task.isPlaceholder);
+  }
+
+  function getPendingSlots() {
+    return state.tasks.filter((task) => task.isPlaceholder);
+  }
+
+  function getBoardStatus(task) {
+    if (task.isPlaceholder) return "pendiente";
+    return state.statuses.get(task.id) === STATUS.DONE ? STATUS.DONE : STATUS.SELECTED;
+  }
+
   function getRunTasks() {
-    return [...state.tasks].sort((a, b) => a.prioridad - b.prioridad || a.orden - b.orden);
+    return [...getActiveTasks()].sort((a, b) => a.prioridad - b.prioridad || a.orden - b.orden);
   }
 
   function getNextTask() {
@@ -740,9 +791,10 @@
   }
 
   function getCounts() {
-    const counts = { todas: state.tasks.length, seleccionada: 0, hecha: 0 };
+    const counts = { todas: state.tasks.length, seleccionada: 0, pendiente: 0, hecha: 0 };
     for (const task of state.tasks) {
-      if (state.statuses.get(task.id) === STATUS.DONE) counts.hecha += 1;
+      if (task.isPlaceholder) counts.pendiente += 1;
+      else if (state.statuses.get(task.id) === STATUS.DONE) counts.hecha += 1;
       else counts.seleccionada += 1;
     }
     return counts;
@@ -750,12 +802,16 @@
 
   function getVisibleTasks() {
     const visible = state.tasks.filter(
-      (task) => state.filter === "todas" || state.statuses.get(task.id) === state.filter,
+      (task) => state.filter === "todas" || getBoardStatus(task) === state.filter,
     );
+    const active = visible.filter((task) => !task.isPlaceholder);
+    const pending = visible.filter((task) => task.isPlaceholder);
     const direction = state.sort === "pago-asc" ? 1 : -1;
-    return visible.sort(
+    const sortedActive = active.sort(
       (a, b) => direction * (a.pagoNumerico - b.pagoNumerico) || a.orden - b.orden,
     );
+    const sortedPending = pending.sort((a, b) => a.prioridad - b.prioridad || a.orden - b.orden);
+    return [...sortedActive, ...sortedPending];
   }
 
   function syncControls() {
@@ -773,9 +829,12 @@
   }
 
   function updateSummary() {
-    const total = state.tasks.length;
-    const doneTasks = state.tasks.filter((task) => state.statuses.get(task.id) === STATUS.DONE);
-    const pendingTasks = state.tasks.filter((task) => state.statuses.get(task.id) !== STATUS.DONE);
+    const allSlots = state.tasks.length;
+    const activeTasks = getActiveTasks();
+    const total = activeTasks.length;
+    const doneTasks = activeTasks.filter((task) => state.statuses.get(task.id) === STATUS.DONE);
+    const pendingTasks = activeTasks.filter((task) => state.statuses.get(task.id) !== STATUS.DONE);
+    const pendingSlots = getPendingSlots().length;
     const done = doneTasks.length;
     const earned = doneTasks.reduce((sum, task) => sum + task.pagoNumerico, 0);
     const pending = pendingTasks.reduce((sum, task) => sum + task.pagoNumerico, 0);
@@ -783,25 +842,42 @@
     const nextTask = getNextTask();
 
     dom.progressRing.style.setProperty("--progress", String(percent));
-    dom.progressRing.setAttribute("aria-label", `${done} de ${total} tareas completadas`);
+    dom.progressRing.setAttribute(
+      "aria-label",
+      total === 0
+        ? "Sin tareas activas"
+        : total === 1
+          ? `Progreso de la tarea activa: ${done} de 1`
+          : `${done} de ${total} tareas activas completadas`,
+    );
     dom.progressCount.textContent = String(done);
     dom.progressDenominator.textContent = `/ ${total}`;
     dom.progressBar.style.width = `${percent}%`;
     dom.statDone.textContent = String(done);
+    dom.statDoneTotal.textContent = `de ${total}`;
     dom.statEarned.textContent = formatRub(earned);
     dom.statPending.textContent = formatRub(pending);
+    dom.overviewSlots.textContent = `${total} de ${allSlots} seleccionadas · ${pendingSlots} ${pendingSlots === 1 ? "pendiente" : "pendientes"}`;
 
     if (total === 0) {
-      dom.progressTitle.textContent = "Sin tareas por ahora.";
-      dom.progressDetail.textContent = "Añade tareas a tu bitácora para empezar.";
+      dom.progressTitle.textContent = "Sin tareas activas.";
+      dom.progressDetail.textContent = pendingSlots > 0
+        ? `Hay ${pendingSlots} ${pendingSlots === 1 ? "espacio pendiente" : "espacios pendientes"}. Asigna una tarea para empezar.`
+        : "Añade tareas a tu bitácora para empezar.";
     } else if (done === 0) {
       dom.progressTitle.textContent = "Todo listo para empezar.";
       dom.progressDetail.textContent = nextTask
         ? `Empieza por la tarea ${String(nextTask.prioridad).padStart(2, "0")}: #${nextTask.id}.`
         : "Abre el checklist para empezar.";
     } else if (done === total) {
-      dom.progressTitle.textContent = "¡Bitácora al día!";
-      dom.progressDetail.textContent = `Las ${total} tareas están marcadas como hechas. Puedes reabrirlas cuando necesites.`;
+      if (pendingSlots > 0) {
+        dom.progressTitle.textContent = total === 1 ? "Tarea activa completada." : "Ruta activa completada.";
+        const doneCopy = total === 1 ? "La tarea activa está hecha." : `Las ${total} tareas activas están hechas.`;
+        dom.progressDetail.textContent = `${doneCopy} Quedan ${pendingSlots} ${pendingSlots === 1 ? "espacio pendiente" : "espacios pendientes"}.`;
+      } else {
+        dom.progressTitle.textContent = "¡Bitácora al día!";
+        dom.progressDetail.textContent = `Las ${total} tareas están marcadas como hechas. Puedes reabrirlas cuando necesites.`;
+      }
     } else if (done === 1) {
       dom.progressTitle.textContent = "Buen arranque.";
       dom.progressDetail.textContent = `Llevas 1 de ${total}. Siguiente en la ruta: #${nextTask.id}.`;
@@ -830,13 +906,18 @@
     } else if (state.filter === "hecha" && counts.hecha === 0) {
       title = "Aún no hay tareas hechas.";
       copy = "Cuando completes un checklist y marques la tarea como hecha, aparecerá aquí.";
-      actionLabel = "Ver seleccionadas";
-      action = "filter-seleccionada";
+      actionLabel = "Ver todas";
+      action = "filter-todas";
     } else if (state.filter === "seleccionada" && counts.seleccionada === 0) {
       title = "Todo lo seleccionado está hecho.";
       copy = "No quedan tareas pendientes en esta vista. Puedes revisar las que ya cerraste.";
       actionLabel = "Ver tareas hechas";
       action = "filter-hecha";
+    } else if (state.filter === "pendiente" && counts.pendiente === 0) {
+      title = "No hay espacios pendientes.";
+      copy = "Los espacios disponibles ya tienen una tarea asignada.";
+      actionLabel = "Ver todas";
+      action = "filter-todas";
     } else if (state.filter === "seleccionada") {
       title = "No quedan seleccionadas.";
       copy = "Prueba con otro estado o vuelve a ver todas las tareas.";
@@ -853,8 +934,42 @@
 
   function updateResults(visibleCount) {
     const total = state.tasks.length;
-    dom.results.textContent = `Mostrando ${visibleCount} de ${total} ${total === 1 ? "tarea" : "tareas"} · ${SORT_COPY[state.sort]}`;
+    dom.results.textContent = `Mostrando ${visibleCount} de ${total} ${total === 1 ? "espacio" : "espacios"} · ${SORT_COPY[state.sort]}`;
     dom.resetView.hidden = state.filter === "todas" && state.sort === "pago-desc";
+  }
+
+  function createSlotCard(task, index) {
+    const safeId = sanitizeId(task.key);
+    const titleId = `slot-title-${safeId}`;
+    const card = createElement(
+      "article",
+      {
+        class: "slot-card",
+        "data-id": task.key,
+        "data-status": "pendiente",
+        "aria-labelledby": titleId,
+      },
+      createElement(
+        "span",
+        { class: "slot-index", "aria-hidden": "true" },
+        String(task.prioridad).padStart(2, "0"),
+      ),
+      createElement(
+        "div",
+        { class: "slot-body" },
+        createElement(
+          "p",
+          { class: "slot-kicker" },
+          createElement("span", { class: "slot-dot", "aria-hidden": "true" }),
+          "Espacio pendiente",
+        ),
+        createElement("h3", { class: "slot-title", id: titleId }, "Sin tarea seleccionada"),
+        createElement("p", { class: "slot-copy" }, "Aquí se colocará la próxima tarea cuando elijas el siguiente lote."),
+      ),
+      createElement("span", { class: "slot-mark", "aria-hidden": "true" }, createIcon("plus")),
+    );
+    card.style.setProperty("--i", String(index));
+    return card;
   }
 
   function createTaskCard(task, index) {
@@ -1070,7 +1185,9 @@
     dom.grid.dataset.animate = animate ? "true" : "false";
 
     const fragment = document.createDocumentFragment();
-    visible.forEach((task, index) => fragment.append(createTaskCard(task, index)));
+    visible.forEach((task, index) =>
+      fragment.append(task.isPlaceholder ? createSlotCard(task, index) : createTaskCard(task, index)),
+    );
     dom.grid.replaceChildren(fragment);
 
     updateResults(visible.length);
@@ -1447,11 +1564,17 @@
   }
 
   function refreshRunbookOverview() {
-    const total = state.tasks.length;
-    const done = state.tasks.filter((task) => state.statuses.get(task.id) === STATUS.DONE).length;
+    const total = getActiveTasks().length;
+    const allSlots = state.tasks.length;
+    const pendingSlots = getPendingSlots().length;
+    const done = getActiveTasks().filter((task) => state.statuses.get(task.id) === STATUS.DONE).length;
     const next = getNextTask();
     const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+    const pendingWord = pendingSlots === 1 ? "espacio pendiente" : "espacios pendientes";
 
+    dom.checklistIntro.textContent = total === 0
+      ? `No hay tareas activas. ${pendingSlots} ${pendingWord} esperan una nueva selección.`
+      : `${total} de ${allSlots} seleccionadas · ${pendingSlots} ${pendingWord}. Marca cada paso, adjunta tu evidencia y cierra cada tarea solo cuando la comprobación esté completa.`;
     dom.runbookConsole.classList.toggle("is-complete", done === total && total > 0);
     dom.runbookDone.textContent = String(done);
     dom.runbookTotal.textContent = String(total);
@@ -1467,17 +1590,32 @@
       dom.nextRun.removeAttribute("aria-label");
     } else if (total > 0) {
       dom.nextRun.disabled = true;
-      dom.nextRunKicker.textContent = "Ruta completada";
-      dom.nextRunTitle.textContent = `Las ${total} tareas están hechas.`;
-      dom.nextRunMeta.textContent = "Puedes revisar cualquier checklist o reabrir una tarea si necesitas ajustar algo.";
+      dom.nextRunKicker.textContent = "Ruta activa completada";
+      dom.nextRunTitle.textContent = total === 1
+        ? "La tarea activa está hecha."
+        : `Las ${total} tareas activas están hechas.`;
+      dom.nextRunMeta.textContent = pendingSlots > 0
+        ? `Quedan ${pendingSlots} ${pendingWord} en la biblioteca.`
+        : "Puedes revisar cualquier checklist o reabrir una tarea si necesitas ajustar algo.";
+    } else {
+      dom.nextRun.disabled = true;
+      dom.nextRunKicker.textContent = "Sin tareas activas";
+      dom.nextRunTitle.textContent = pendingSlots > 0 ? "Los espacios están pendientes." : "No hay tareas activas.";
+      dom.nextRunMeta.textContent = pendingSlots > 0
+        ? `Asigna una tarea a uno de los ${pendingSlots} ${pendingWord} para empezar.`
+        : "Añade una tarea para empezar la ruta.";
     }
 
     if (total === 0) {
-      dom.runbookNote.textContent = "Añade tareas para empezar la ruta.";
+      dom.runbookNote.textContent = pendingSlots > 0
+        ? `Sin tareas activas. ${pendingSlots} ${pendingWord} esperan una nueva selección.`
+        : "Añade una tarea para empezar la ruta.";
     } else if (done === 0) {
-      dom.runbookNote.textContent = "Las tareas se cierran de una en una.";
+      dom.runbookNote.textContent = `${total} ${total === 1 ? "tarea seleccionada" : "tareas seleccionadas"} · ${pendingSlots} ${pendingWord}.`;
     } else if (done === total) {
-      dom.runbookNote.textContent = "Ruta completada. Todo queda guardado en este navegador.";
+      dom.runbookNote.textContent = pendingSlots > 0
+        ? `Ruta activa completada. Quedan ${pendingSlots} ${pendingWord}.`
+        : "Ruta completada. Todo queda guardado en este navegador.";
     } else {
       const remaining = total - done;
       dom.runbookNote.textContent = `Quedan ${remaining} ${remaining === 1 ? "tarea por cerrar" : "tareas por cerrar"}.`;
@@ -1801,7 +1939,15 @@
         focusId = next.id;
         message = `Tarea #${id} completada. Siguiente: #${next.id}.`;
       } else {
-        message = `¡Ruta completada! Las ${state.tasks.length} tareas están marcadas como hechas.`;
+        const activeTotal = getActiveTasks().length;
+        const pendingSlots = getPendingSlots().length;
+        if (pendingSlots > 0) {
+          message = `Ruta activa completada. Quedan ${pendingSlots} ${pendingSlots === 1 ? "espacio pendiente" : "espacios pendientes"}.`;
+        } else if (activeTotal === 1) {
+          message = "¡Ruta completada! La tarea activa está marcada como hecha.";
+        } else {
+          message = `¡Ruta completada! Las ${activeTotal} tareas están marcadas como hechas.`;
+        }
       }
     } else {
       message = `Tarea #${id} reabierta. Conservas el checklist y las evidencias.`;
@@ -2043,8 +2189,9 @@
         return;
       }
       const openBefore = getOpenRunIds();
+      const activeTasks = getActiveTasks();
       state.statuses = new Map(
-        state.tasks.map((task) => [task.id, incoming[task.id] ?? task.estado]),
+        activeTasks.map((task) => [task.id, incoming[task.id] ?? task.estado]),
       );
       renderBoard({ animate: false });
       renderChecklist({ animate: false, openIds: openBefore });
@@ -2061,7 +2208,7 @@
         console.warn("Se ignoró un checklist guardado con formato inválido.", error);
         return;
       }
-      state.checklists = normalizeStoredChecklists(incoming, state.tasks);
+      state.checklists = normalizeStoredChecklists(incoming, getActiveTasks());
       renderChecklist({ animate: false, openIds: openBefore });
       showToast("Se actualizó el checklist desde otra pestaña.");
     }
@@ -2108,20 +2255,21 @@
       if (!response.ok) throw new Error(`El servidor respondió con HTTP ${response.status}.`);
       const payload = await response.json();
       const tasks = normalizeTasks(payload);
+      const activeTasks = tasks.filter((task) => !task.isPlaceholder);
       const [storedStatuses, evidence] = await Promise.all([Promise.resolve(readStoredStatuses()), evidencePromise]);
 
       state.tasks = tasks;
-      state.statuses = new Map(tasks.map((task) => [task.id, storedStatuses[task.id] ?? task.estado]));
-      state.checklists = readStoredChecklists(tasks);
+      state.statuses = new Map(activeTasks.map((task) => [task.id, storedStatuses[task.id] ?? task.estado]));
+      state.checklists = readStoredChecklists(activeTasks);
       state.evidence = evidence;
       state.filter = "todas";
       state.sort = "pago-desc";
       state.loaded = true;
       state.loading = false;
 
-      dom.runbook.hidden = tasks.length === 0;
+      dom.runbook.hidden = activeTasks.length === 0;
       renderBoard({ animate: true });
-      if (tasks.length > 0) renderChecklist({ animate: true });
+      if (activeTasks.length > 0) renderChecklist({ animate: true });
     } catch (error) {
       state.loaded = false;
       state.loading = false;

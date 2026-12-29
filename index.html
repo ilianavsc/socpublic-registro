@@ -97,25 +97,26 @@
           </div>
 
           <div class="overview-progress">
-            <div class="progress-ring" id="progress-ring" role="img" aria-label="0 de 5 tareas completadas">
+            <div class="progress-ring" id="progress-ring" role="img" aria-label="Progreso de la tarea activa: 0 de 1">
               <div class="progress-ring-inner" aria-hidden="true">
                 <strong id="progress-count">0</strong>
-                <span>/ 5</span>
+                <span>/ 1</span>
               </div>
             </div>
             <div class="progress-copy">
               <p class="progress-kicker">Tareas completadas</p>
               <p class="progress-title" id="progress-title">Todo listo para empezar.</p>
-              <p class="progress-detail" id="progress-detail">Empieza por la tarea 01: #2472355.</p>
+              <p class="progress-detail" id="progress-detail">Empieza por la tarea 01: #3147549.</p>
             </div>
           </div>
 
           <div class="overview-meter" aria-hidden="true"><span id="progress-bar"></span></div>
+          <p class="overview-slots" id="overview-slots">1 de 5 seleccionadas · 4 pendientes</p>
 
           <dl class="overview-stats">
             <div>
               <dt>Tareas hechas</dt>
-              <dd><strong id="stat-done">0</strong><span>de 5</span></dd>
+              <dd><strong id="stat-done">0</strong><span id="stat-done-total">de 1</span></dd>
             </div>
             <div>
               <dt>Valor hecho</dt>
@@ -123,7 +124,7 @@
             </div>
             <div>
               <dt>Valor pendiente</dt>
-              <dd><strong id="stat-pending">21,02 ₽</strong></dd>
+              <dd><strong id="stat-pending">14,00 ₽</strong></dd>
             </div>
           </dl>
 
@@ -140,8 +141,8 @@
             <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Checklist ejecutable</p>
             <h2 id="checklist-title">El plan, <em>paso a paso.</em></h2>
           </div>
-          <p class="section-intro">
-            Cinco tareas en el orden acordado. Marca cada paso, adjunta tu evidencia y cierra cada tarea solo cuando la comprobación esté completa.
+          <p class="section-intro" id="checklist-intro">
+            1 de 5 seleccionadas · 4 pendientes. Marca cada paso, adjunta tu evidencia y cierra cada tarea solo cuando la comprobación esté completa.
           </p>
         </header>
 
@@ -156,13 +157,13 @@
           </button>
           <div class="runbook-counter">
             <div class="runbook-counter-top">
-              <span class="runbook-counter-label">Ruta completada</span>
+              <span class="runbook-counter-label">Ruta activa</span>
               <span class="runbook-counter-value"><strong id="runbook-done-count">0</strong><span>/ <span id="runbook-total-count">5</span></span></span>
             </div>
-            <div class="runbook-meter" id="runbook-meter" role="progressbar" aria-label="Progreso de la ruta de ejecución" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+            <div class="runbook-meter" id="runbook-meter" role="progressbar" aria-label="Progreso de la ruta activa" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
               <span id="runbook-meter-fill"></span>
             </div>
-            <p class="runbook-counter-note" id="runbook-note">Las tareas se cierran de una en una.</p>
+            <p class="runbook-counter-note" id="runbook-note">1 tarea seleccionada · 4 espacios pendientes.</p>
           </div>
         </div>
 
@@ -212,7 +213,7 @@
             <h2 id="board-title">Tu bitácora de tareas</h2>
           </div>
           <p class="section-intro">
-            La referencia completa de cada tarea: pasos, informe y captura original. Filtra por estado u ordena por pago.
+            La referencia completa de cada tarea y los espacios pendientes. Filtra por estado u ordena por pago.
           </p>
         </header>
 
@@ -222,7 +223,10 @@
               Todas <span class="filter-count" data-count="todas">5</span>
             </button>
             <button class="filter-button" type="button" data-filter="seleccionada" aria-pressed="false">
-              Seleccionadas <span class="filter-count" data-count="seleccionada">5</span>
+              Seleccionadas <span class="filter-count" data-count="seleccionada">1</span>
+            </button>
+            <button class="filter-button" type="button" data-filter="pendiente" aria-pressed="false">
+              Pendientes <span class="filter-count" data-count="pendiente">4</span>
             </button>
             <button class="filter-button" type="button" data-filter="hecha" aria-pressed="false">
               Hechas <span class="filter-count" data-count="hecha">0</span>
