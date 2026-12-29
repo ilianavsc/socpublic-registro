@@ -1,0 +1,53 @@
+name: Reiniciar registro SocPublic
+
+on:
+  push:
+    paths:
+      - .github/workflows/reset-registro.yml
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Aplicar el registro reiniciado y limpiar capturas anteriores
+        shell: bash
+        run: |
+          set -euo pipefail
+          : > "$RUNNER_TEMP/site.b64"
+          for part in bootstrap/part-*.txt; do
+            tr -d '\r\n' < "$part" >> "$RUNNER_TEMP/site.b64"
+          done
+          base64 --decode "$RUNNER_TEMP/site.b64" > "$RUNNER_TEMP/site.tar.gz"
+          printf '%s  %s\n' '9648d77cc7aa059b40fe827849a065e1c392e437b887b8b3d51523948bba3996' "$RUNNER_TEMP/site.tar.gz" | sha256sum --check --strict
+          tar --extract --gzip --file="$RUNNER_TEMP/site.tar.gz" --directory .
+          rm --recursive --force bootstrap
+          echo "Capturas retiradas:"
+          find assets/tasks -maxdepth 1 -type f -name '*.png' ! -name '3147549.png' -print -delete
+          echo "Captura vigente:"
+          find assets/tasks -maxdepth 1 -type f -name '*.png' -print
+          test "$(find assets/tasks -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 1
+          test -f assets/tasks/3147549.png
+          rm --force .github/workflows/reset-registro.yml
+
+      - name: Publicar los cambios en main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          git status --short
+          if git diff --cached --quiet; then
+            echo "No hay cambios que publicar."
+            exit 0
+          fi
+          git commit -m "feat: reiniciar el registro con la tarea #3147549"
+          git push origin HEAD:main
