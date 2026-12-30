@@ -97,16 +97,16 @@
           </div>
 
           <div class="overview-progress">
-            <div class="progress-ring" id="progress-ring" role="img" aria-label="Progreso de la tarea activa: 0 de 1">
+            <div class="progress-ring" id="progress-ring" role="img" aria-label="Progreso de la tarea activa: 1 de 1">
               <div class="progress-ring-inner" aria-hidden="true">
-                <strong id="progress-count">0</strong>
+                <strong id="progress-count">1</strong>
                 <span>/ 1</span>
               </div>
             </div>
             <div class="progress-copy">
               <p class="progress-kicker">Tareas completadas</p>
-              <p class="progress-title" id="progress-title">Todo listo para empezar.</p>
-              <p class="progress-detail" id="progress-detail">Empieza por la tarea 01: #3203236.</p>
+              <p class="progress-title" id="progress-title">Tarea activa completada.</p>
+              <p class="progress-detail" id="progress-detail">La tarea activa está hecha. Quedan 4 espacios pendientes.</p>
             </div>
           </div>
 
@@ -116,11 +116,11 @@
           <dl class="overview-stats">
             <div>
               <dt>Tareas hechas</dt>
-              <dd><strong id="stat-done">0</strong><span id="stat-done-total">de 1</span></dd>
+              <dd><strong id="stat-done">1</strong><span id="stat-done-total">de 1</span></dd>
             </div>
             <div>
               <dt>Valor hecho</dt>
-              <dd><strong id="stat-earned">0,00 ₽</strong></dd>
+              <dd><strong id="stat-earned">15,00 ₽</strong></dd>
             </div>
             <div>
               <dt>Valor pendiente</dt>
@@ -213,7 +213,7 @@
             <h2 id="board-title">Tu bitácora de tareas</h2>
           </div>
           <p class="section-intro">
-            La referencia completa de cada tarea y los espacios pendientes. Filtra por estado u ordena por pago.
+            La referencia completa de cada tarea y los espacios pendientes. Filtra por estado o tipo y ordena por pago.
           </p>
         </header>
 
@@ -223,26 +223,37 @@
               Todas <span class="filter-count" data-count="todas">5</span>
             </button>
             <button class="filter-button" type="button" data-filter="seleccionada" aria-pressed="false">
-              Seleccionadas <span class="filter-count" data-count="seleccionada">1</span>
+              Seleccionadas <span class="filter-count" data-count="seleccionada">0</span>
             </button>
             <button class="filter-button" type="button" data-filter="pendiente" aria-pressed="false">
               Pendientes <span class="filter-count" data-count="pendiente">4</span>
             </button>
             <button class="filter-button" type="button" data-filter="hecha" aria-pressed="false">
-              Hechas <span class="filter-count" data-count="hecha">0</span>
+              Hechas <span class="filter-count" data-count="hecha">1</span>
             </button>
             <button class="filter-button" type="button" data-filter="descartada" aria-pressed="false">
               Descartadas <span class="filter-count" data-count="descartada">1</span>
             </button>
           </div>
-          <div class="sort-group">
-            <label for="sort-order">Ordenar por pago</label>
-            <div class="select-wrap">
-              <select id="sort-order" name="sort-order">
-                <option value="pago-desc">Mayor pago primero</option>
-                <option value="pago-asc">Menor pago primero</option>
-              </select>
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 9.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="toolbar-selects">
+            <div class="sort-group type-group">
+              <label for="type-filter">Tipo</label>
+              <div class="select-wrap">
+                <select id="type-filter" name="type-filter">
+                  <option value="todos">Todos los tipos</option>
+                </select>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 9.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <div class="sort-group">
+              <label for="sort-order">Ordenar por pago</label>
+              <div class="select-wrap">
+                <select id="sort-order" name="sort-order">
+                  <option value="pago-desc">Mayor pago primero</option>
+                  <option value="pago-asc">Menor pago primero</option>
+                </select>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 9.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
             </div>
           </div>
         </div>

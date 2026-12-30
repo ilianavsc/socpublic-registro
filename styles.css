@@ -851,6 +851,14 @@ button {
   white-space: nowrap;
 }
 
+.toolbar-selects {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  min-width: 0;
+}
+
 .select-wrap {
   position: relative;
   min-width: 0;
@@ -1241,6 +1249,46 @@ button {
   transform: scale(1.03);
 }
 
+.type-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  min-height: 186px;
+  padding: 24px 22px;
+  border: 1px solid rgba(20, 35, 29, 0.2);
+  border-radius: 15px;
+  background: var(--card);
+  box-shadow: 0 16px 26px -18px rgba(20, 35, 29, 0.4);
+}
+
+.type-card-name {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.type-card-id {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.type-card-id strong {
+  color: var(--ink-2);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
 .done-stamp {
   position: absolute;
   top: 50%;
@@ -1269,6 +1317,27 @@ button {
 .done-stamp svg {
   width: 16px;
   height: 16px;
+}
+
+.done-stamp.done-stamp-inline {
+  position: static;
+  top: auto;
+  left: auto;
+  align-self: flex-start;
+  margin-top: 2px;
+  transform: rotate(-3deg);
+  animation-name: stamp-in-inline;
+}
+
+@keyframes stamp-in-inline {
+  from {
+    opacity: 0;
+    transform: rotate(-3deg) scale(1.35);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-3deg) scale(1);
+  }
 }
 
 .task-body {
@@ -1357,6 +1426,22 @@ button {
   color: var(--ink-2);
   font-weight: 700;
   letter-spacing: 0.04em;
+}
+
+.task-type {
+  display: inline-flex;
+  align-items: center;
+  min-height: 27px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-2);
+  background: rgba(20, 35, 29, 0.04);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .task-pay {
@@ -1525,6 +1610,26 @@ button {
   line-height: 1.58;
   overflow-wrap: anywhere;
   text-wrap: pretty;
+}
+
+.task-report .task-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-strong);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.task-note svg {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  color: var(--tone-ink);
 }
 
 .task-footer {
@@ -2398,6 +2503,13 @@ button {
     padding: 8px 10px 8px 11px;
   }
 
+  .toolbar-selects {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+    width: 100%;
+  }
+
   .sort-group {
     justify-content: space-between;
     width: 100%;
@@ -2406,6 +2518,11 @@ button {
 
   .select-wrap {
     flex: 0 1 auto;
+  }
+
+  .type-card {
+    min-height: 150px;
+    padding: 20px 18px;
   }
 
   .results-row {

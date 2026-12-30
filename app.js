@@ -28,6 +28,7 @@
     "pago-asc": "de menor a mayor pago",
   });
   const FILTER_VALUES = ["todas", "seleccionada", "pendiente", "hecha", "descartada"];
+  const TYPE_ALL = "todos";
 
   // Dimensiones de las capturas para reservar su espacio antes de que carguen.
   const IMAGE_SIZES = Object.freeze({
@@ -81,6 +82,7 @@
     resetView: document.getElementById("reset-view"),
     filterButtons: Array.from(document.querySelectorAll(".filter-button")),
     sortOrder: document.getElementById("sort-order"),
+    typeFilter: document.getElementById("type-filter"),
     progressRing: document.getElementById("progress-ring"),
     progressCount: document.getElementById("progress-count"),
     progressDenominator: document.querySelector(".progress-ring-inner span"),
@@ -128,6 +130,7 @@
     checklists: new Map(),
     evidence: new Map(),
     filter: "todas",
+    typeFilter: TYPE_ALL,
     sort: "pago-desc",
     loaded: false,
     loading: false,
@@ -282,9 +285,19 @@
       "enlace",
       "pasos",
       "informe",
-      "imagen",
     ];
-    const emptyTextFields = ["titulo", "pago", "tiempo_informe", "repeticion", "enlace", "informe", "imagen"];
+    const emptyTextFields = [
+      "titulo",
+      "pago",
+      "tiempo_informe",
+      "repeticion",
+      "enlace",
+      "informe",
+      "imagen",
+      "tipo",
+      "tipo_etiqueta",
+      "nota_estado",
+    ];
 
     return payload.map((raw, index) => {
       if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
@@ -322,6 +335,9 @@
           tiempoInforme: "",
           repeticion: "",
           enlace: "",
+          tipo: "",
+          tipoEtiqueta: "",
+          notaEstado: "",
           pasos: [],
           informe: "",
           imagen: "",
@@ -374,6 +390,13 @@
         };
       });
 
+      const tipo = raw.tipo === null || raw.tipo === undefined ? "" : String(raw.tipo).trim();
+      if (tipo && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(tipo)) {
+        throw new TypeError(`El tipo "${tipo}" de la tarea ${id} debe ser una clave corta en minúsculas con guiones.`);
+      }
+      const tipoEtiqueta = raw.tipo_etiqueta === null || raw.tipo_etiqueta === undefined ? "" : String(raw.tipo_etiqueta).trim();
+      const notaEstado = raw.nota_estado === null || raw.nota_estado === undefined ? "" : String(raw.nota_estado).trim();
+
       return {
         key: id,
         id,
@@ -384,9 +407,12 @@
         tiempoInforme: String(raw.tiempo_informe),
         repeticion: String(raw.repeticion),
         enlace: String(raw.enlace),
+        tipo,
+        tipoEtiqueta: tipoEtiqueta || tipo,
+        notaEstado,
         pasos: raw.pasos.map(String),
         informe: String(raw.informe),
-        imagen: String(raw.imagen),
+        imagen: raw.imagen === null || raw.imagen === undefined ? "" : String(raw.imagen).trim(),
         comprobaciones,
         pagoNumerico: parseRub(raw.pago),
         orden: index,
@@ -399,10 +425,30 @@
   function normalizeStoredStatuses(value) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return {};
     const clean = {};
-    for (const [id, status] of Object.entries(value)) {
-      if (status === STATUS.DONE || status === STATUS.SELECTED) clean[String(id)] = status;
+    for (const [id, entry] of Object.entries(value)) {
+      if (entry === STATUS.DONE || entry === STATUS.SELECTED) {
+        clean[String(id)] = { estado: entry, base: null };
+      } else if (
+        entry &&
+        typeof entry === "object" &&
+        !Array.isArray(entry) &&
+        (entry.estado === STATUS.DONE || entry.estado === STATUS.SELECTED)
+      ) {
+        const base = entry.base === STATUS.DONE || entry.base === STATUS.SELECTED ? entry.base : null;
+        clean[String(id)] = { estado: entry.estado, base };
+      }
     }
     return clean;
+  }
+
+  function resolveTaskStatus(task, storedStatuses) {
+    const stored = storedStatuses[task.id];
+    if (!stored) return task.estado;
+    if (stored.base !== null) {
+      return stored.base === task.estado ? stored.estado : task.estado;
+    }
+    if (task.estado === STATUS.DONE) return STATUS.DONE;
+    return stored.estado;
   }
 
   function readStoredJson(key) {
@@ -422,7 +468,14 @@
 
   function persistStatuses() {
     try {
-      window.localStorage.setItem(ESTADO_KEY, JSON.stringify(Object.fromEntries(state.statuses)));
+      const overrides = {};
+      for (const task of getActiveTasks()) {
+        const current = state.statuses.get(task.id) ?? task.estado;
+        if (current !== task.estado) {
+          overrides[task.id] = { estado: current, base: task.estado };
+        }
+      }
+      window.localStorage.setItem(ESTADO_KEY, JSON.stringify(overrides));
       return true;
     } catch (error) {
       console.warn("No se pudo guardar el avance en localStorage.", error);
@@ -834,12 +887,16 @@
     return counts;
   }
 
+  function matchesTypeFilter(task) {
+    return state.typeFilter === TYPE_ALL || task.tipo === state.typeFilter;
+  }
+
   function getVisibleTasks() {
     if (state.filter === "descartada") {
-      return [...getDiscardedTasks()].sort((a, b) => a.orden - b.orden);
+      return getDiscardedTasks().filter(matchesTypeFilter).sort((a, b) => a.orden - b.orden);
     }
     const visible = getBoardSlots().filter(
-      (task) => state.filter === "todas" || getBoardStatus(task) === state.filter,
+      (task) => (state.filter === "todas" || getBoardStatus(task) === state.filter) && matchesTypeFilter(task),
     );
     const active = visible.filter((task) => !task.isPlaceholder);
     const pending = visible.filter((task) => task.isPlaceholder);
@@ -856,6 +913,29 @@
       button.setAttribute("aria-pressed", String(button.dataset.filter === state.filter));
     }
     dom.sortOrder.value = state.sort;
+    dom.typeFilter.value = state.typeFilter;
+  }
+
+  function getTypeOptions() {
+    const options = new Map();
+    for (const task of state.tasks) {
+      if (task.isPlaceholder || !task.tipo || options.has(task.tipo)) continue;
+      options.set(task.tipo, task.tipoEtiqueta || task.tipo);
+    }
+    return [...options.entries()]
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label, "es"));
+  }
+
+  function syncTypeFilterOptions() {
+    const options = getTypeOptions();
+    dom.typeFilter.replaceChildren(
+      createElement("option", { value: TYPE_ALL }, "Todos los tipos"),
+      ...options.map((option) => createElement("option", { value: option.value }, option.label)),
+    );
+    if (!options.some((option) => option.value === state.typeFilter)) state.typeFilter = TYPE_ALL;
+    dom.typeFilter.value = state.typeFilter;
+    dom.typeFilter.disabled = options.length === 0;
   }
 
   function updateFilterCounts() {
@@ -945,6 +1025,11 @@
       copy = "Añade tareas en data/tasks.json para empezar a llevar tu registro.";
       actionLabel = "Recargar";
       action = "reload";
+    } else if (state.typeFilter !== TYPE_ALL) {
+      title = "Ninguna tarea de este tipo en esta vista.";
+      copy = "Prueba con otro estado, otro tipo o vuelve a ver todos los tipos.";
+      actionLabel = "Ver todos los tipos";
+      action = "type-todos";
     } else if (state.filter === "hecha" && counts.hecha === 0) {
       title = "Aún no hay tareas hechas.";
       copy = "Cuando completes un checklist y marques la tarea como hecha, aparecerá aquí.";
@@ -988,9 +1073,13 @@
       : total === 1
         ? "espacio"
         : "espacios";
-    const suffix = showingDiscards ? "archivo de descartes" : SORT_COPY[state.sort];
+    let suffix = showingDiscards ? "archivo de descartes" : SORT_COPY[state.sort];
+    if (state.typeFilter !== TYPE_ALL) {
+      const typeLabel = getTypeOptions().find((option) => option.value === state.typeFilter)?.label ?? state.typeFilter;
+      suffix += ` · tipo: ${typeLabel}`;
+    }
     dom.results.textContent = `Mostrando ${visibleCount} de ${total} ${noun} · ${suffix}`;
-    dom.resetView.hidden = state.filter === "todas" && state.sort === "pago-desc";
+    dom.resetView.hidden = state.filter === "todas" && state.typeFilter === TYPE_ALL && state.sort === "pago-desc";
   }
 
   function createSlotCard(task, index) {
@@ -1039,37 +1128,7 @@
     const titleId = `task-title-${safeId}`;
     const stepsHeadingId = `task-steps-${safeId}`;
     const reportHeadingId = `task-report-${safeId}`;
-    const [width, height] = IMAGE_SIZES[task.id] || [1200, 1200];
-    const filename = task.imagen.split("/").pop() || `${task.id}.png`;
-
-    const image = createElement("img", {
-      src: task.imagen,
-      alt: `Captura de la tarea ${task.id}: ${task.titulo}`,
-      width: String(width),
-      height: String(height),
-      loading: index < 2 ? "eager" : "lazy",
-      decoding: "async",
-    });
-
-    const zoomHint = createElement(
-      "span",
-      { class: "zoom-hint", "aria-hidden": "true" },
-      createIcon("expand"),
-      "Ampliar",
-    );
-
-    const shotButton = createElement(
-      "button",
-      {
-        class: "shot-button",
-        type: "button",
-        "data-shot": task.id,
-        "aria-label": `Ampliar captura de la tarea ${task.id}: ${task.titulo}`,
-        "aria-haspopup": "dialog",
-      },
-      image,
-      zoomHint,
-    );
+    const hasImage = task.imagen !== "";
 
     const stamp = createElement(
       "span",
@@ -1078,17 +1137,78 @@
       "Hecha",
     );
 
-    const media = createElement(
-      "div",
-      { class: "task-media" },
-      createElement(
+    let media;
+    if (hasImage) {
+      const [width, height] = IMAGE_SIZES[task.id] || [1200, 1200];
+      const filename = task.imagen.split("/").pop() || `${task.id}.png`;
+
+      const image = createElement("img", {
+        src: task.imagen,
+        alt: `Captura de la tarea ${task.id}: ${task.titulo}`,
+        width: String(width),
+        height: String(height),
+        loading: index < 2 ? "eager" : "lazy",
+        decoding: "async",
+      });
+
+      const zoomHint = createElement(
+        "span",
+        { class: "zoom-hint", "aria-hidden": "true" },
+        createIcon("expand"),
+        "Ampliar",
+      );
+
+      const shotButton = createElement(
+        "button",
+        {
+          class: "shot-button",
+          type: "button",
+          "data-shot": task.id,
+          "aria-label": `Ampliar captura de la tarea ${task.id}: ${task.titulo}`,
+          "aria-haspopup": "dialog",
+        },
+        image,
+        zoomHint,
+      );
+
+      media = createElement(
         "div",
-        { class: "media-head" },
-        createElement("p", { class: "media-label" }, "Captura adjunta"),
-        createElement("span", { class: "media-file" }, filename),
-      ),
-      createElement("div", { class: "media-visual" }, shotButton, stamp),
-    );
+        { class: "task-media" },
+        createElement(
+          "div",
+          { class: "media-head" },
+          createElement("p", { class: "media-label" }, "Captura adjunta"),
+          createElement("span", { class: "media-file" }, filename),
+        ),
+        createElement("div", { class: "media-visual" }, shotButton, stamp),
+      );
+    } else {
+      stamp.classList.add("done-stamp-inline");
+      const typeCard = createElement(
+        "div",
+        { class: "type-card" },
+        createElement("p", { class: "type-card-name" }, task.tipoEtiqueta || "Sin captura de referencia"),
+        createElement(
+          "span",
+          { class: "type-card-id" },
+          "N.º ",
+          createElement("strong", {}, task.id),
+        ),
+        stamp,
+      );
+
+      media = createElement(
+        "div",
+        { class: "task-media" },
+        createElement(
+          "div",
+          { class: "media-head" },
+          createElement("p", { class: "media-label" }, task.tipo ? "Tipo de tarea" : "Ficha de tarea"),
+          task.tipo ? createElement("span", { class: "media-file" }, task.tipo) : null,
+        ),
+        createElement("div", { class: "media-visual" }, typeCard),
+      );
+    }
 
     const statusBadge = createElement(
       "span",
@@ -1171,6 +1291,14 @@
       { class: "task-report" },
       reportHeading,
       createElement("p", {}, task.informe),
+      task.notaEstado
+        ? createElement(
+            "p",
+            { class: "task-note" },
+            createIcon("checkCircle"),
+            createElement("span", {}, task.notaEstado),
+          )
+        : null,
     );
 
     const details = createElement("div", { class: "task-details" }, steps, report);
@@ -1230,7 +1358,15 @@
       createElement(
         "div",
         { class: "task-top" },
-        createElement("div", { class: "task-top-left" }, statusBadge, taskId),
+        createElement(
+          "div",
+          { class: "task-top-left" },
+          statusBadge,
+          taskId,
+          hasImage && task.tipo
+            ? createElement("span", { class: "task-type", title: `Tipo: ${task.tipo}` }, task.tipoEtiqueta)
+            : null,
+        ),
         payment,
       ),
       title,
@@ -1246,6 +1382,7 @@
         "data-id": task.id,
         "data-status": status,
         "data-estado": task.estado,
+        "data-tipo": task.tipo || null,
         "aria-labelledby": titleId,
       },
       media,
@@ -1512,12 +1649,14 @@
     const panelActions = createElement(
       "div",
       { class: "run-panel-actions" },
-      createElement(
-        "button",
-        { class: "run-panel-link", type: "button", "data-run-reference": task.id },
-        createIcon("image"),
-        "Ver captura de referencia",
-      ),
+      task.imagen
+        ? createElement(
+            "button",
+            { class: "run-panel-link", type: "button", "data-run-reference": task.id },
+            createIcon("image"),
+            "Ver captura de referencia",
+          )
+        : null,
       href
         ? createElement(
             "a",
@@ -1742,7 +1881,9 @@
     const requirement = item.querySelector("[data-run-requirement]");
     if (requirement) {
       if (isDone) {
-        requirement.textContent = "Tarea cerrada. Puedes reabrirla cuando quieras conservando el checklist y las evidencias.";
+        requirement.textContent = task.notaEstado
+          ? `Tarea cerrada · ${task.notaEstado}`
+          : "Tarea cerrada. Puedes reabrirla cuando quieras conservando el checklist y las evidencias.";
       } else if (progress.complete) {
         requirement.textContent = "Todo listo. Marca la tarea como hecha cuando hayas enviado el informe.";
       } else {
@@ -2096,6 +2237,12 @@
       loadTasks();
       return;
     }
+    if (state.emptyAction === "type-todos") {
+      state.typeFilter = TYPE_ALL;
+      renderBoard({ animate: true });
+      dom.typeFilter.focus();
+      return;
+    }
     if (typeof state.emptyAction !== "string" || !state.emptyAction.startsWith("filter-")) return;
     const nextFilter = state.emptyAction.replace("filter-", "");
     if (!FILTER_VALUES.includes(nextFilter)) return;
@@ -2128,7 +2275,7 @@
 
   function openReference(taskId, trigger) {
     const task = getTask(taskId);
-    if (!task) return;
+    if (!task || !task.imagen) return;
     const label = task.isDiscarded
       ? discardStatusLabel(task.estado)
       : state.statuses.get(taskId) === STATUS.DONE
@@ -2278,7 +2425,7 @@
       const openBefore = getOpenRunIds();
       const activeTasks = getActiveTasks();
       state.statuses = new Map(
-        activeTasks.map((task) => [task.id, incoming[task.id] ?? task.estado]),
+        activeTasks.map((task) => [task.id, resolveTaskStatus(task, incoming)]),
       );
       renderBoard({ animate: false });
       renderChecklist({ animate: false, openIds: openBefore });
@@ -2346,13 +2493,15 @@
       const [storedStatuses, evidence] = await Promise.all([Promise.resolve(readStoredStatuses()), evidencePromise]);
 
       state.tasks = tasks;
-      state.statuses = new Map(activeTasks.map((task) => [task.id, storedStatuses[task.id] ?? task.estado]));
+      state.statuses = new Map(activeTasks.map((task) => [task.id, resolveTaskStatus(task, storedStatuses)]));
       state.checklists = readStoredChecklists(activeTasks);
       state.evidence = evidence;
       state.filter = "todas";
+      state.typeFilter = TYPE_ALL;
       state.sort = "pago-desc";
       state.loaded = true;
       state.loading = false;
+      syncTypeFilterOptions();
 
       dom.runbook.hidden = activeTasks.length === 0;
       renderBoard({ animate: true });
@@ -2378,6 +2527,7 @@
     dom.retryLoad.addEventListener("click", loadTasks);
     dom.resetView.addEventListener("click", () => {
       state.filter = "todas";
+      state.typeFilter = TYPE_ALL;
       state.sort = "pago-desc";
       renderBoard({ animate: true });
       const control = dom.filterButtons.find((button) => button.dataset.filter === "todas");
@@ -2387,6 +2537,12 @@
     dom.sortOrder.addEventListener("change", () => {
       if (!Object.hasOwn(SORT_COPY, dom.sortOrder.value)) return;
       state.sort = dom.sortOrder.value;
+      renderBoard({ animate: true });
+    });
+    dom.typeFilter.addEventListener("change", () => {
+      const value = dom.typeFilter.value;
+      if (value !== TYPE_ALL && !getTypeOptions().some((option) => option.value === value)) return;
+      state.typeFilter = value;
       renderBoard({ animate: true });
     });
     for (const button of dom.filterButtons) {
