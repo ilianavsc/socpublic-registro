@@ -45,19 +45,23 @@
     ]
   },
   {
-    "id": null,
-    "titulo": "",
-    "pago": "",
-    "estado": "pendiente",
+    "id": "2991296",
+    "titulo": "Solo ver una publicación en DS - SIN REACCIONES",
+    "pago": "1,54 ₽",
+    "estado": "hecha",
     "prioridad": 2,
-    "tiempo_informe": "",
-    "repeticion": "",
-    "enlace": "",
-    "tipo": null,
-    "tipo_etiqueta": null,
-    "pasos": [],
-    "informe": "",
-    "imagen": "",
+    "tiempo_informe": "1 día",
+    "repeticion": "Una sola vez",
+    "enlace": "https://t.me/doubleswap_crypto",
+    "tipo": "tg-vista",
+    "tipo_etiqueta": "Telegram · Vista de publicación",
+    "pasos": [
+      "Entrar a https://t.me/doubleswap_crypto.",
+      "Revisar las últimas 1-2 publicaciones sin reaccionar.",
+      "Enviar en el informe el tema del último post."
+    ],
+    "informe": "Enviada a revisión el 30/12/2026 12:57 p.m. (pago automático 04/01/2027). Tema del último post: felicitación de Año Nuevo 2027 y agradecimiento a los clientes de DoubleSwap.",
+    "imagen": null,
     "comprobaciones": []
   },
   {
@@ -159,5 +163,21 @@
         "requerido": false
       }
     ]
+  },
+  {
+    "id": "3204935",
+    "titulo": "Votación rápida: Instagram",
+    "pago": "1,50 ₽",
+    "estado": "descartada_enlace_roto",
+    "prioridad": 2,
+    "tiempo_informe": "No indicado",
+    "repeticion": "No indicada",
+    "enlace": "https://www.instagram.com/p/DhkcMoQDaES/?knvt=YmFvOWZpMGQ2aXd3",
+    "tipo": "ig-votacion",
+    "tipo_etiqueta": "Instagram · Votación",
+    "pasos": [],
+    "informe": "Post no disponible en Instagram incluso con sesión iniciada.",
+    "imagen": null,
+    "comprobaciones": []
   }
 ]
