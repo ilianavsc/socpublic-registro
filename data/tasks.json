@@ -1,3 +1,4 @@
+[
   {
     "id": "2472355",
     "titulo": "Añadir el juego de Steam a tu lista de deseados (repetible)",
@@ -40,3 +41,112 @@
       }
     ]
   },
+  {
+    "id": null,
+    "titulo": "",
+    "pago": "",
+    "estado": "pendiente",
+    "prioridad": 2,
+    "tiempo_informe": "",
+    "repeticion": "",
+    "enlace": "",
+    "pasos": [],
+    "informe": "",
+    "imagen": "",
+    "comprobaciones": []
+  },
+  {
+    "id": null,
+    "titulo": "",
+    "pago": "",
+    "estado": "pendiente",
+    "prioridad": 3,
+    "tiempo_informe": "",
+    "repeticion": "",
+    "enlace": "",
+    "pasos": [],
+    "informe": "",
+    "imagen": "",
+    "comprobaciones": []
+  },
+  {
+    "id": null,
+    "titulo": "",
+    "pago": "",
+    "estado": "pendiente",
+    "prioridad": 4,
+    "tiempo_informe": "",
+    "repeticion": "",
+    "enlace": "",
+    "pasos": [],
+    "informe": "",
+    "imagen": "",
+    "comprobaciones": []
+  },
+  {
+    "id": null,
+    "titulo": "",
+    "pago": "",
+    "estado": "pendiente",
+    "prioridad": 5,
+    "tiempo_informe": "",
+    "repeticion": "",
+    "enlace": "",
+    "pasos": [],
+    "informe": "",
+    "imagen": "",
+    "comprobaciones": []
+  },
+  {
+    "id": "3147549",
+    "titulo": "Registro Hotskins",
+    "pago": "14,00 ₽",
+    "estado": "descartada_enlace_roto",
+    "prioridad": 1,
+    "tiempo_informe": "30 minutos",
+    "repeticion": "No indicada",
+    "enlace": "https://long-voyage.com/?l=1889813",
+    "pasos": [
+      "Abrir https://long-voyage.com/?l=1889813 en la barra de direcciones",
+      "Registrarse por correo",
+      "Ir a Bonuses (Бонусы)",
+      "Vincular Telegram desde la app de escritorio",
+      "Reclamar el bono de 150 monedas",
+      "Gastar las 150 monedas en el sitio"
+    ],
+    "informe": "Captura 1: 150 monedas acreditadas. Captura 2: gasto exitoso en el sitio.",
+    "imagen": "assets/tasks/3147549.png",
+    "comprobaciones": [
+      {
+        "id": "captura-150",
+        "tipo": "captura",
+        "etiqueta": "Captura 1 · 150 monedas acreditadas",
+        "ayuda": "Sube la captura donde se vean las 150 monedas acreditadas tras reclamar el bono.",
+        "requerido": true
+      },
+      {
+        "id": "captura-gasto",
+        "tipo": "captura",
+        "etiqueta": "Captura 2 · Gasto exitoso",
+        "ayuda": "Sube la captura donde se vea que las 150 monedas se gastaron con éxito en el sitio.",
+        "requerido": true
+      },
+      {
+        "id": "url-sitio",
+        "tipo": "url",
+        "etiqueta": "Enlace del sitio o de Bonuses",
+        "marcador": "https://long-voyage.com/?l=1889813",
+        "ayuda": "Opcional. Puedes guardar la URL que usaste.",
+        "requerido": false
+      },
+      {
+        "id": "respuesta-cuenta",
+        "tipo": "respuesta",
+        "etiqueta": "Cuenta o correo y detalle del gasto",
+        "marcador": "Ej.: correo@… · gasto en …",
+        "ayuda": "Opcional. Te ayudará a recordar con qué cuenta hiciste el registro.",
+        "requerido": false
+      }
+    ]
+  }
+]
