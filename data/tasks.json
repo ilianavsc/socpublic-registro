@@ -353,6 +353,56 @@
     "comprobaciones": []
   },
   {
+    "id": "1311719",
+    "plataforma": "aviso",
+    "titulo": "Suscribirse a canal de YouTube (@lume-channel)",
+    "pago": "0.50 ₽",
+    "monto": 0.50,
+    "estado": "hecha",
+    "estado_pago": "en_revision",
+    "anunciante": "maladoigg",
+    "prioridad": 14,
+    "tanda": 3,
+    "tiempo_informe": "No indicado",
+    "repeticion": "Una sola vez",
+    "enlace": "https://www.youtube.com/@lume-channel",
+    "tipo": "yt-suscripcion",
+    "tipo_etiqueta": "YouTube · Suscripción",
+    "pasos": [
+      "Abrir https://www.youtube.com/@lume-channel y suscribirse al canal Lume (avatar medusas @bitivsc9016).",
+      "Enviar informe el 31/12/2026 ~4:33 p.m."
+    ],
+    "informe": "Lume (417 K) · avatar medusas @bitivsc9016 · enviada 31/12 ~4:33 p.m. (14,866 aprobadas / 0 rechazadas)",
+    "nota_estado": "Lume (417 K) · avatar medusas @bitivsc9016 · enviada 31/12 ~4:33 p.m. (14,866 aprobadas / 0 rechazadas)",
+    "imagen": null,
+    "comprobaciones": []
+  },
+  {
+    "id": "1315109",
+    "plataforma": "aviso",
+    "titulo": "Suscribirse y reaccionar en Telegram (@csforge)",
+    "pago": "1.00 ₽",
+    "monto": 1.00,
+    "estado": "hecha",
+    "estado_pago": "en_revision",
+    "anunciante": "Pollart",
+    "prioridad": 15,
+    "tanda": 3,
+    "tiempo_informe": "No indicado",
+    "repeticion": "Una sola vez",
+    "enlace": "https://t.me/csforge",
+    "tipo": "tg-suscripcion",
+    "tipo_etiqueta": "Telegram · Suscripción",
+    "pasos": [
+      "Abrir https://t.me/csforge, suscribirse a FORGE CS2 (@bitivsc) y reaccionar en el último post.",
+      "Enviar informe el 31/12/2026 ~4:34 p.m."
+    ],
+    "informe": "FORGE CS2 (@bitivsc) · unión + reacción en último post · enviada 31/12 ~4:34 p.m. (7,214 aprobadas / 0 rechazadas)",
+    "nota_estado": "FORGE CS2 (@bitivsc) · unión + reacción en último post · enviada 31/12 ~4:34 p.m. (7,214 aprobadas / 0 rechazadas)",
+    "imagen": null,
+    "comprobaciones": []
+  },
+  {
     "id": "3147549",
     "plataforma": "socpublic",
     "titulo": "Registro Hotskins",
