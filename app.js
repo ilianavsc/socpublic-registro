@@ -1233,8 +1233,8 @@
       rangeLabel = `${discardedTasks.length} ${discardedTasks.length === 1 ? "descartada" : "descartadas"}`;
     } else {
       const parts = [];
-      if (paidTasks.length > 0) parts.push(`Pagadas ${formatPosRange(paidTasks.length)}`);
       if (reviewTasks.length > 0) parts.push(`En revisión ${formatPosRange(reviewTasks.length)}`);
+      if (paidTasks.length > 0) parts.push(`Pagadas ${formatPosRange(paidTasks.length)}`);
       if (parts.length > 0) rangeLabel = parts.join(" · ");
     }
 
@@ -2004,15 +2004,15 @@
       } else if (state.filter === "en_revision") {
         fragment.append(createPaySection("en_revision", visible, 0));
       } else {
-        const paid = visible.filter((task) => getPayStatus(task) === "pagada");
         const review = visible.filter((task) => getPayStatus(task) !== "pagada");
+        const paid = visible.filter((task) => getPayStatus(task) === "pagada");
         let idx = 0;
-        if (paid.length > 0) {
-          fragment.append(createPaySection("pagada", paid, idx));
-          idx += 1;
-        }
         if (review.length > 0) {
           fragment.append(createPaySection("en_revision", review, idx));
+          idx += 1;
+        }
+        if (paid.length > 0) {
+          fragment.append(createPaySection("pagada", paid, idx));
         }
       }
     }
