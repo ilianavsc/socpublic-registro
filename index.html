@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
     <meta name="theme-color" content="#14231d">
-    <title>SocPublic Registro · Checklist, evidencias y Prompt Maestro</title>
+    <title>SocPublic Registro · Tanda 1, pagos y Prompt Maestro</title>
     <meta
       name="description"
-      content="Checklist ejecutable de tareas SocPublic y Prompt Maestro para elegir el próximo lote: pasos, capturas, URL, respuestas, plazos y pagos."
+      content="Bitácora visual por posición de tareas SocPublic: Tanda 1 (5/5), pagadas, en revisión, descartadas y Prompt Maestro."
     />
-    <meta property="og:title" content="SocPublic Registro · Checklist y Prompt Maestro">
+    <meta property="og:title" content="SocPublic Registro · Bitácora por posición">
     <meta
       property="og:description"
-      content="Marca cada paso, adjunta la evidencia y cierra tus tareas SocPublic en el orden correcto."
+      content="Tanda 1 (5/5), control de pagos reales, tareas en revisión y Prompt Maestro."
     />
     <meta property="og:type" content="website">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -26,7 +26,7 @@
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-    <header class="site-header">
+    <header class="site-header" id="inicio">
       <div class="shell header-inner">
         <a class="brand" href="#inicio" aria-label="SocPublic Registro, volver al inicio">
           <span class="brand-mark" aria-hidden="true">
@@ -43,10 +43,9 @@
         </a>
 
         <nav class="main-nav" aria-label="Navegación principal">
+          <a href="#bitacora">Bitácora</a>
           <a href="#checklist">Checklist</a>
           <a href="#prompt-maestro">Prompt</a>
-          <a href="#bitacora">Tareas</a>
-          <a href="#como-funciona">Cómo funciona</a>
         </nav>
 
         <span class="local-badge">
@@ -61,175 +60,49 @@
     </header>
 
     <main id="contenido">
-      <section class="hero shell" id="inicio" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow hero-eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Checklist personal · Vol. 01</p>
-          <h1 id="hero-title">Tus tareas,<br><span class="marker">en orden.</span></h1>
-          <p class="hero-lead">
-            Un checklist ejecutable para saber <strong>qué hacer</strong>, <strong>qué comprobar</strong> y
-            <strong>qué evidencia adjuntar</strong>. Marca cada paso, completa la comprobación y cierra la tarea.
-          </p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#checklist">
-              Abrir checklist
-              <span class="button-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5v15m0 0 6-6m-6 6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <section class="board board-primary shell" id="bitacora" aria-labelledby="tanda-bar-title">
+        <div class="tanda-bar" id="tanda-summary-bar" data-tanda="1">
+          <div class="tanda-bar-top">
+            <div class="tanda-bar-copy">
+              <p class="tanda-bar-eyebrow">
+                <span class="tanda-bar-dot" aria-hidden="true"></span>
+                <span id="tanda-bar-range">Tanda 1 · Posiciones 01–05</span>
+              </p>
+              <h1 class="tanda-bar-title" id="tanda-bar-title">Tanda 1 <span class="tanda-bar-fraction" id="tanda-bar-fraction">(5/5)</span></h1>
+            </div>
+
+            <div class="tanda-bar-pills" aria-label="Resumen de Tanda 1">
+              <span class="kpi-pill kpi-pill-done" id="kpi-done">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 6.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>5/5 hechas</span>
               </span>
-            </a>
-            <a class="quiet-link" href="#como-funciona">Cómo funciona <span aria-hidden="true">↘</span></a>
-          </div>
-          <p class="hero-note">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <rect x="5" y="10" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
-              <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-            </svg>
-            Tus pasos, comprobaciones y capturas se guardan solo en este navegador.
-          </p>
-        </div>
-
-        <section class="overview" aria-labelledby="overview-title">
-          <div class="overview-head">
-            <div>
-              <p class="eyebrow eyebrow-light">Resumen</p>
-              <h2 id="overview-title">Tu avance, de un vistazo.</h2>
-            </div>
-            <span class="overview-tag">N.º 01</span>
-          </div>
-
-          <div class="overview-progress">
-            <div class="progress-ring" id="progress-ring" role="img" aria-label="5 de 5 tareas activas completadas">
-              <div class="progress-ring-inner" aria-hidden="true">
-                <strong id="progress-count">5</strong>
-                <span>/ 5</span>
-              </div>
-            </div>
-            <div class="progress-copy">
-              <p class="progress-kicker">Tareas completadas</p>
-              <p class="progress-title" id="progress-title">Ruta activa completada.</p>
-              <p class="progress-detail" id="progress-detail">Las 5 tareas activas están hechas. Quedan 5 espacios pendientes.</p>
+              <span class="kpi-pill kpi-pill-paid" id="kpi-paid">
+                <span class="kpi-dot" aria-hidden="true"></span>
+                <span>2 pagadas (16.54 ₽)</span>
+              </span>
+              <span class="kpi-pill kpi-pill-review" id="kpi-review">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.8v4.5l3 1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>3 en revisión</span>
+              </span>
             </div>
           </div>
 
-          <div class="overview-meter" aria-hidden="true"><span id="progress-bar"></span></div>
-          <p class="overview-slots" id="overview-slots">5 de 10 seleccionadas · 5 pendientes</p>
-
-          <dl class="overview-stats">
-            <div>
-              <dt>Tareas hechas</dt>
-              <dd><strong id="stat-done">5</strong><span id="stat-done-total">de 5</span></dd>
-            </div>
-            <div>
-              <dt>Valor hecho</dt>
-              <dd><strong id="stat-earned">16,54 ₽</strong></dd>
-            </div>
-            <div>
-              <dt>Valor pendiente</dt>
-              <dd><strong id="stat-pending">0,00 ₽</strong></dd>
-            </div>
-          </dl>
-
-          <p class="overview-footnote">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 10.5v5M12 7.7v.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            Los importes suman el pago indicado en cada tarea.
-          </p>
-        </section>
-      </section>
-
-      <section class="runbook shell" id="checklist" aria-labelledby="checklist-title" hidden>
-        <header class="section-heading">
-          <div>
-            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Checklist ejecutable</p>
-            <h2 id="checklist-title">El plan, <em>paso a paso.</em></h2>
-          </div>
-          <p class="section-intro" id="checklist-intro">
-            5 de 10 seleccionadas · 5 pendientes. Marca cada paso, adjunta tu evidencia y cierra cada tarea solo cuando la comprobación esté completa.
-          </p>
-        </header>
-
-        <div class="runbook-console">
-          <button class="runbook-next" id="next-run" type="button">
-            <span class="runbook-kicker" id="next-run-kicker">Siguiente en la ruta</span>
-            <span class="runbook-next-title" id="next-run-title">Cargando checklist…</span>
-            <span class="runbook-next-meta" id="next-run-meta"></span>
-            <span class="runbook-next-arrow" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5v15m0 0 6-6m-6 6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
-          </button>
-          <div class="runbook-counter">
-            <div class="runbook-counter-top">
-              <span class="runbook-counter-label">Ruta activa</span>
-              <span class="runbook-counter-value"><strong id="runbook-done-count">0</strong><span>/ <span id="runbook-total-count">5</span></span></span>
-            </div>
-            <div class="runbook-meter" id="runbook-meter" role="progressbar" aria-label="Progreso de la ruta activa" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
-              <span id="runbook-meter-fill"></span>
-            </div>
-            <p class="runbook-counter-note" id="runbook-note">1 tarea seleccionada · 4 espacios pendientes.</p>
+          <div class="tanda-bar-meter" role="progressbar" id="tanda-bar-meter" aria-label="Progreso de Tanda 1" aria-valuemin="0" aria-valuemax="5" aria-valuenow="5">
+            <span id="tanda-bar-fill" style="width: 100%"></span>
           </div>
         </div>
-
-        <ol class="runbook-list" id="runbook-list" aria-label="Tareas en orden de ejecución"></ol>
-      </section>
-
-      <section class="prompt-master shell" id="prompt-maestro" aria-labelledby="prompt-title">
-        <div class="prompt-panel">
-          <div class="prompt-intro">
-            <p class="eyebrow eyebrow-light"><span class="eyebrow-dot" aria-hidden="true"></span>Selector de tareas</p>
-            <h2 id="prompt-title">Prompt Maestro <em>SocPublic</em></h2>
-            <p class="prompt-lead">
-              Cuando llegue un lote nuevo, pégalo en tu asistente junto con las capturas, el PDF o el texto.
-              Este prompt filtra los descartes duros, ordena por pago y prioridad y devuelve un top 5 listo para ejecutar.
-            </p>
-            <ul class="prompt-meta" aria-label="Qué incluye el prompt">
-              <li>Descarte duro</li>
-              <li>Top 5 priorizado</li>
-              <li>Descartadas explicadas</li>
-            </ul>
-            <div class="prompt-actions">
-              <button class="prompt-copy-button" id="copy-prompt" type="button" disabled>
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v8A2.5 2.5 0 0 0 6.5 17H8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                <span id="copy-prompt-label">Copiar prompt</span>
-              </button>
-              <p class="prompt-copy-status" id="prompt-copy-status" role="status" aria-live="polite"></p>
-            </div>
-            <p class="prompt-hint">
-              Copia literal, sin formato. El texto vive en
-              <a href="data/prompt-maestro.json" target="_blank" rel="noopener">prompt-maestro.json</a>.
-            </p>
-          </div>
-          <div class="prompt-sheet">
-            <div class="prompt-sheet-head">
-              <span class="prompt-sheet-file"><i aria-hidden="true"></i>prompt-maestro-socpublic.txt</span>
-              <span class="prompt-sheet-tag">Texto completo</span>
-            </div>
-            <pre class="prompt-text" id="prompt-text" role="region" tabindex="0" aria-label="Texto completo del Prompt Maestro SocPublic">Cargando prompt…</pre>
-          </div>
-        </div>
-      </section>
-
-      <section class="board shell" id="bitacora" aria-labelledby="board-title">
-        <header class="section-heading">
-          <div>
-            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>La biblioteca</p>
-            <h2 id="board-title">Tu bitácora de tareas</h2>
-          </div>
-          <p class="section-intro">
-            La referencia completa de cada tarea y los espacios pendientes. Filtra por estado o tipo y ordena por pago.
-          </p>
-        </header>
 
         <div class="toolbar" role="group" aria-label="Filtros y orden de las tareas">
-          <div class="filter-group" role="group" aria-label="Filtrar tareas por estado">
+          <div class="filter-group" role="group" aria-label="Filtrar por estado de pago">
             <button class="filter-button" type="button" data-filter="todas" aria-pressed="true">
-              Todas <span class="filter-count" data-count="todas">10</span>
+              Todas <span class="filter-count" data-count="todas">5</span>
             </button>
-            <button class="filter-button" type="button" data-filter="seleccionada" aria-pressed="false">
-              Seleccionadas <span class="filter-count" data-count="seleccionada">0</span>
+            <button class="filter-button filter-button-paid" type="button" data-filter="pagada" aria-pressed="false">
+              Pagadas <span class="filter-count" data-count="pagada">2</span>
+              <span class="filter-sum" id="tab-paid-sum">16.54 ₽</span>
             </button>
-            <button class="filter-button" type="button" data-filter="pendiente" aria-pressed="false">
-              Pendientes <span class="filter-count" data-count="pendiente">5</span>
-            </button>
-            <button class="filter-button" type="button" data-filter="hecha" aria-pressed="false">
-              Hechas <span class="filter-count" data-count="hecha">5</span>
+            <button class="filter-button filter-button-review" type="button" data-filter="en_revision" aria-pressed="false">
+              En revisión <span class="filter-count" data-count="en_revision">3</span>
             </button>
             <button class="filter-button" type="button" data-filter="descartada" aria-pressed="false">
               Descartadas <span class="filter-count" data-count="descartada">4</span>
@@ -246,11 +119,12 @@
               </div>
             </div>
             <div class="sort-group">
-              <label for="sort-order">Ordenar por pago</label>
+              <label for="sort-order">Orden</label>
               <div class="select-wrap">
                 <select id="sort-order" name="sort-order">
-                  <option value="pago-desc">Mayor pago primero</option>
-                  <option value="pago-asc">Menor pago primero</option>
+                  <option value="posicion">Posición (01–05)</option>
+                  <option value="pago-desc">Mayor monto</option>
+                  <option value="pago-asc">Menor monto</option>
                 </select>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 9.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </div>
@@ -264,8 +138,9 @@
         </div>
 
         <div class="loading-state" id="loading-state" aria-hidden="true">
-          <div class="skeleton skeleton-card"></div>
-          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-pos"></div>
+          <div class="skeleton skeleton-pos"></div>
+          <div class="skeleton skeleton-pos"></div>
         </div>
 
         <div class="task-grid" id="task-grid" aria-busy="true"></div>
@@ -281,8 +156,8 @@
           </span>
           <p class="eyebrow">Sin resultados</p>
           <h3 id="empty-title">Aquí todavía no hay nada.</h3>
-          <p id="empty-copy">Prueba con otro estado o vuelve a ver todas las tareas.</p>
-          <button class="button button-primary" id="empty-action" type="button">Ver todas las tareas</button>
+          <p id="empty-copy">Prueba con otro filtro o vuelve a ver todas las posiciones.</p>
+          <button class="button button-primary" id="empty-action" type="button">Ver todas</button>
         </div>
 
         <div class="empty-state empty-state-error" id="load-error" role="alert" hidden>
@@ -292,37 +167,77 @@
               <path d="M24 19v9M24 33.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
             </svg>
           </span>
-          <p class="eyebrow">Ups</p>
+          <p class="eyebrow">Error de carga</p>
           <h3>No se pudo abrir la bitácora.</h3>
-          <p>Comprueba que <code>data/tasks.json</code> está disponible y vuelve a intentarlo. Si abriste el archivo directamente, sirve la web con un servidor local.</p>
+          <p>Comprueba <code>data/tasks.json</code> y vuelve a intentarlo.</p>
           <button class="button button-primary" id="retry-load" type="button">Reintentar</button>
         </div>
       </section>
 
-      <section class="how shell" id="como-funciona" aria-labelledby="how-title">
-        <div class="how-grid">
-          <div class="how-intro">
-            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>El método</p>
-            <h2 id="how-title">Menos memoria,<br><em>más registro.</em></h2>
-            <p>Tres gestos para que cada tarea quede cerrada con su evidencia y ninguna captura se pierda.</p>
+      <section class="runbook shell" id="checklist" aria-labelledby="checklist-title" hidden>
+        <header class="section-heading section-heading-compact">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Checklist</p>
+            <h2 id="checklist-title">Pasos y evidencias</h2>
           </div>
-          <ol class="how-steps">
-            <li class="how-step">
-              <span class="how-step-number">01</span>
-              <h3>Consulta y prepara</h3>
-              <p>Abre el checklist y revisa la captura de referencia. Cada tarea indica su plazo y lo que hay que entregar.</p>
-            </li>
-            <li class="how-step">
-              <span class="how-step-number">02</span>
-              <h3>Marca y adjunta</h3>
-              <p>Marca cada paso, pega los enlaces y respuestas necesarios y adjunta las capturas que pide el anunciante.</p>
-            </li>
-            <li class="how-step">
-              <span class="how-step-number">03</span>
-              <h3>Comprueba y cierra</h3>
-              <p>Con los pasos y las comprobaciones obligatorias completos se activa «Marcar como hecha». Todo queda en este navegador.</p>
-            </li>
-          </ol>
+          <p class="section-intro" id="checklist-intro">5/5 completadas en Tanda 1.</p>
+        </header>
+
+        <div class="runbook-console">
+          <button class="runbook-next" id="next-run" type="button">
+            <span class="runbook-kicker" id="next-run-kicker">Siguiente en la ruta</span>
+            <span class="runbook-next-title" id="next-run-title">Cargando…</span>
+            <span class="runbook-next-meta" id="next-run-meta"></span>
+            <span class="runbook-next-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5v15m0 0 6-6m-6 6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </button>
+          <div class="runbook-counter">
+            <div class="runbook-counter-top">
+              <span class="runbook-counter-label">Tanda 1</span>
+              <span class="runbook-counter-value"><strong id="runbook-done-count">5</strong><span>/ <span id="runbook-total-count">5</span></span></span>
+            </div>
+            <div class="runbook-meter" id="runbook-meter" role="progressbar" aria-label="Progreso del checklist" aria-valuemin="0" aria-valuemax="5" aria-valuenow="5">
+              <span id="runbook-meter-fill"></span>
+            </div>
+            <p class="runbook-counter-note" id="runbook-note">Tanda 1 completada.</p>
+          </div>
+        </div>
+
+        <ol class="runbook-list" id="runbook-list" aria-label="Checklist por posición"></ol>
+      </section>
+
+      <section class="prompt-master shell" id="prompt-maestro" aria-labelledby="prompt-title">
+        <div class="prompt-panel">
+          <div class="prompt-intro">
+            <p class="eyebrow eyebrow-light"><span class="eyebrow-dot" aria-hidden="true"></span>Selector de lote</p>
+            <h2 id="prompt-title">Prompt Maestro <em>SocPublic</em></h2>
+            <p class="prompt-lead">
+              Pégalo con tu próximo lote para filtrar descartes duros y priorizar tareas rápidas con VPN fija en EE. UU.
+            </p>
+            <ul class="prompt-meta" aria-label="Reglas clave">
+              <li>t1, t2, t3…</li>
+              <li>Descartar primero</li>
+              <li>VPN EE. UU.</li>
+            </ul>
+            <div class="prompt-actions">
+              <button class="prompt-copy-button" id="copy-prompt" type="button" disabled>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v8A2.5 2.5 0 0 0 6.5 17H8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span id="copy-prompt-label">Copiar prompt</span>
+              </button>
+              <p class="prompt-copy-status" id="prompt-copy-status" role="status" aria-live="polite"></p>
+            </div>
+            <p class="prompt-hint">
+              Fuente: <a href="data/prompt-maestro.json" target="_blank" rel="noopener">prompt-maestro.json</a>
+            </p>
+          </div>
+          <div class="prompt-sheet">
+            <div class="prompt-sheet-head">
+              <span class="prompt-sheet-file"><i aria-hidden="true"></i>prompt-maestro-socpublic.txt</span>
+              <span class="prompt-sheet-tag">Texto completo</span>
+            </div>
+            <pre class="prompt-text" id="prompt-text" role="region" tabindex="0" aria-label="Texto completo del Prompt Maestro SocPublic">Cargando prompt…</pre>
+          </div>
         </div>
       </section>
     </main>
@@ -344,20 +259,19 @@
                 <span class="brand-name">Registro</span>
               </span>
             </a>
-            <p>Bitácora personal de tareas SocPublic. El checklist, la evidencia, el Prompt Maestro y el siguiente paso, siempre a mano.</p>
+            <p>Bitácora visual por posición, pagos reales y Prompt Maestro.</p>
           </div>
           <nav class="footer-nav" aria-label="Enlaces del pie de página">
+            <a href="#bitacora">Bitácora</a>
             <a href="#checklist">Checklist</a>
             <a href="#prompt-maestro">Prompt</a>
-            <a href="#bitacora">Tareas</a>
-            <a href="#como-funciona">Cómo funciona</a>
-            <a href="data/tasks.json" target="_blank" rel="noopener">Datos en JSON <span aria-hidden="true">↗</span></a>
+            <a href="data/tasks.json" target="_blank" rel="noopener">JSON <span aria-hidden="true">↗</span></a>
           </nav>
         </div>
         <div class="footer-base">
           <span>Edición personal · 2026</span>
-          <span class="footer-local"><i aria-hidden="true"></i>Avance y capturas locales, sin servidores</span>
-          <a href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a>
+          <span class="footer-local"><i aria-hidden="true"></i>Datos locales, sin servidores</span>
+          <a href="#inicio">Arriba <span aria-hidden="true">↑</span></a>
         </div>
       </div>
     </footer>
@@ -395,7 +309,7 @@
     </div>
 
     <noscript>
-      <p class="noscript">Esta bitácora necesita JavaScript para mostrar el checklist, cargar el Prompt Maestro y guardar tus avances.</p>
+      <p class="noscript">Esta bitácora necesita JavaScript para cargar las tareas y el Prompt Maestro.</p>
     </noscript>
   </body>
 </html>
