@@ -145,6 +145,31 @@
     "comprobaciones": []
   },
   {
+    "id": "3200593",
+    "titulo": "Ver un video (Telegram + YouTube)",
+    "pago": "2.50 ₽",
+    "monto": 2.50,
+    "estado": "hecha",
+    "estado_pago": "en_revision",
+    "anunciante": "Bond07",
+    "prioridad": 6,
+    "tanda": 2,
+    "tiempo_informe": "No indicado",
+    "repeticion": "Cada 5 días",
+    "enlace": "https://t.me/+OSNoFEzJu5RkNWU6",
+    "tipo": "tg-yt-ver-sub",
+    "tipo_etiqueta": "Telegram + YouTube · Ver y suscripción",
+    "pasos": [
+      "Entrar al canal de Telegram 100Monet1 / 100moonet (https://t.me/+OSNoFEzJu5RkNWU6) y suscribirse (@bitivsc).",
+      "Ver completo el video de YouTube (16:47) y suscribirse al canal.",
+      "Enviar informe con 3 capturas el 31/12/2026 a las 12:34 p.m."
+    ],
+    "informe": "Canal 100Monet1 / 100moonet (@bitivsc). Video completo 16:47 + suscripción YT y TG. Enviada 31/12/2026, 12:34 p.m. (3 capturas).",
+    "nota_estado": "Canal 100Monet1 / 100moonet (@bitivsc). Video completo 16:47 + suscripción YT y TG. Enviada 31/12/2026, 12:34 p.m. (3 capturas).",
+    "imagen": null,
+    "comprobaciones": []
+  },
+  {
     "id": "3147549",
     "titulo": "Registro Hotskins",
     "pago": "14,00 ₽",
