@@ -328,6 +328,31 @@
     "comprobaciones": []
   },
   {
+    "id": "1337341",
+    "plataforma": "aviso",
+    "titulo": "Suscribirse a canal de Telegram (@sell_steam_rus)",
+    "pago": "1.00 ₽",
+    "monto": 1.00,
+    "estado": "hecha",
+    "estado_pago": "en_revision",
+    "anunciante": "Pollart",
+    "prioridad": 13,
+    "tanda": 3,
+    "tiempo_informe": "No indicado",
+    "repeticion": "Una sola vez",
+    "enlace": "https://t.me/sell_steam_rus",
+    "tipo": "tg-suscripcion",
+    "tipo_etiqueta": "Telegram · Suscripción",
+    "pasos": [
+      "Abrir https://t.me/sell_steam_rus y suscribirse al canal CS2 SELL SKINS (@bitivsc).",
+      "Enviar informe el 31/12/2026 ~4:14 p.m."
+    ],
+    "informe": "CS2 SELL SKINS (@bitivsc) · enviada 31/12 ~4:14 p.m. (6,527 aprobadas / 0 rechazadas)",
+    "nota_estado": "CS2 SELL SKINS (@bitivsc) · enviada 31/12 ~4:14 p.m. (6,527 aprobadas / 0 rechazadas)",
+    "imagen": null,
+    "comprobaciones": []
+  },
+  {
     "id": "3147549",
     "plataforma": "socpublic",
     "titulo": "Registro Hotskins",
