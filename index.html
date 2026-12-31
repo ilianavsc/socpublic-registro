@@ -61,6 +61,8 @@
 
     <main id="contenido">
       <section class="board board-primary shell" id="bitacora" aria-labelledby="board-heading">
+        <h1 class="sr-only" id="board-heading">Bitácora de microtareas</h1>
+
         <div class="platform-bar" id="platform-bar" aria-label="Saldos por plataforma">
           <div class="platform-total-card">
             <span class="platform-total-label">Saldo combinado</span>
@@ -70,59 +72,27 @@
           <div class="platform-cards" id="platform-cards"></div>
         </div>
 
-        <div class="tanda-bar" id="tanda-summary-bar">
-          <div class="tanda-bar-top">
-            <div class="tanda-bar-copy">
-              <p class="tanda-bar-eyebrow">
-                <span class="tanda-bar-dot" aria-hidden="true"></span>
-                <span id="tanda-bar-range">Posiciones 01–12</span>
-              </p>
-              <h1 class="tanda-bar-title" id="board-heading">Bitácora <span class="tanda-bar-fraction" id="tanda-bar-fraction">(12 hechas)</span></h1>
-            </div>
-
-            <div class="tanda-bar-pills" aria-label="Resumen de microtareas">
-              <span class="kpi-pill kpi-pill-done" id="kpi-done">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 6.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>12 hechas</span>
-              </span>
-              <span class="kpi-pill kpi-pill-paid" id="kpi-paid">
-                <span class="kpi-dot" aria-hidden="true"></span>
-                <span>2 pagadas (16.54 ₽)</span>
-              </span>
-              <span class="kpi-pill kpi-pill-review" id="kpi-review">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.8v4.5l3 1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>10 en revisión</span>
-              </span>
-            </div>
+        <div class="toolbar" role="group" aria-label="Filtros de tareas">
+          <div class="filter-group" role="group" aria-label="Filtrar por estado">
+            <button class="filter-button" type="button" data-filter="todas" aria-pressed="true">
+              Todas <span class="filter-count" data-count="todas">13</span>
+            </button>
+            <button class="filter-button filter-button-review" type="button" data-filter="en_revision" aria-pressed="false">
+              En revisión <span class="filter-count" data-count="en_revision">11</span>
+            </button>
+            <button class="filter-button filter-button-paid" type="button" data-filter="pagada" aria-pressed="false">
+              Pagadas <span class="filter-count" data-count="pagada">2</span>
+            </button>
+            <button class="filter-button" type="button" data-filter="descartada" aria-pressed="false">
+              Descartadas <span class="filter-count" data-count="descartada">5</span>
+            </button>
           </div>
 
-          <div class="tanda-chips" id="tanda-chips" aria-label="Progreso por tandas de 5"></div>
-        </div>
-
-        <div class="toolbar" role="group" aria-label="Filtros y orden de las tareas">
-          <div class="toolbar-primary">
-            <div class="filter-group" role="group" aria-label="Filtrar por estado de pago">
-              <button class="filter-button" type="button" data-filter="todas" aria-pressed="true">
-                Todas <span class="filter-count" data-count="todas">12</span>
-              </button>
-              <button class="filter-button filter-button-paid" type="button" data-filter="pagada" aria-pressed="false">
-                Pagadas <span class="filter-count" data-count="pagada">2</span>
-                <span class="filter-sum" id="tab-paid-sum">16.54 ₽</span>
-              </button>
-              <button class="filter-button filter-button-review" type="button" data-filter="en_revision" aria-pressed="false">
-                En revisión <span class="filter-count" data-count="en_revision">10</span>
-              </button>
-              <button class="filter-button" type="button" data-filter="descartada" aria-pressed="false">
-                Descartadas <span class="filter-count" data-count="descartada">5</span>
-              </button>
-            </div>
-
+          <div class="toolbar-filters">
             <div class="platform-filter-group" id="platform-filter-group" role="group" aria-label="Filtrar por plataforma">
               <button class="platform-filter-btn" type="button" data-platform-filter="todas" aria-pressed="true">Todas</button>
             </div>
-          </div>
 
-          <div class="toolbar-selects">
             <div class="sort-group type-group">
               <label for="type-filter">Tipo</label>
               <div class="select-wrap">
@@ -132,23 +102,9 @@
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 9.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </div>
             </div>
-            <div class="sort-group">
-              <label for="sort-order">Orden</label>
-              <div class="select-wrap">
-                <select id="sort-order" name="sort-order">
-                  <option value="posicion">Posición</option>
-                  <option value="pago-desc">Mayor monto</option>
-                  <option value="pago-asc">Menor monto</option>
-                </select>
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 9.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        <div class="results-row">
-          <p class="results-summary" id="results-summary" role="status" aria-live="polite">Cargando tareas…</p>
-          <button class="text-button" id="reset-view" type="button" hidden>Restablecer vista</button>
+            <button class="toolbar-reset" id="reset-view" type="button" hidden>Limpiar</button>
+          </div>
         </div>
 
         <div class="loading-state" id="loading-state" aria-hidden="true">
