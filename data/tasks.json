@@ -243,6 +243,79 @@
     "comprobaciones": []
   },
   {
+    "id": "3188289",
+    "titulo": "Ver video corto en YouTube (0:44)",
+    "pago": "1.00 ₽",
+    "monto": 1.00,
+    "estado": "hecha",
+    "estado_pago": "en_revision",
+    "anunciante": "Joshuas",
+    "prioridad": 10,
+    "tanda": 2,
+    "tiempo_informe": "No indicado",
+    "repeticion": "Una sola vez",
+    "enlace": "https://www.youtube.com/watch?v=z2hEJl2kycQ",
+    "tipo": "yt-ver",
+    "tipo_etiqueta": "YouTube · Solo ver",
+    "pasos": [
+      "Abrir https://www.youtube.com/watch?v=z2hEJl2kycQ y ver completo el video de Cash Mania (1win) (0:44 sin adelantar).",
+      "Enviar informe el 31/12/2026 ~1:52 p.m."
+    ],
+    "informe": "Cash Mania (1win) · 0:44 sin adelantar · enviada 31/12 ~1:52 p.m.",
+    "nota_estado": "Cash Mania (1win) · 0:44 sin adelantar · enviada 31/12 ~1:52 p.m.",
+    "imagen": null,
+    "comprobaciones": []
+  },
+  {
+    "id": "3196021",
+    "titulo": "Ver video corto en YouTube (0:43)",
+    "pago": "1.20 ₽",
+    "monto": 1.20,
+    "estado": "hecha",
+    "estado_pago": "en_revision",
+    "anunciante": "Joshuas",
+    "prioridad": 11,
+    "tanda": 3,
+    "tiempo_informe": "No indicado",
+    "repeticion": "Una sola vez",
+    "enlace": "https://www.youtube.com/watch?v=JHEe3EXeP98",
+    "tipo": "yt-ver",
+    "tipo_etiqueta": "YouTube · Solo ver",
+    "pasos": [
+      "Abrir https://www.youtube.com/watch?v=JHEe3EXeP98 y ver completo el video de Cash Mania (1win LUCK33) (0:43 sin adelantar).",
+      "Enviar informe el 31/12/2026 ~1:58 p.m."
+    ],
+    "informe": "Cash Mania (1win LUCK33) · 0:43 sin adelantar · enviada 31/12 ~1:58 p.m.",
+    "nota_estado": "Cash Mania (1win LUCK33) · 0:43 sin adelantar · enviada 31/12 ~1:58 p.m.",
+    "imagen": null,
+    "comprobaciones": []
+  },
+  {
+    "id": "3192748",
+    "titulo": "Ver, like y comentario en YouTube",
+    "pago": "3.30 ₽",
+    "monto": 3.30,
+    "estado": "hecha",
+    "estado_pago": "en_revision",
+    "anunciante": "GOKOPT",
+    "prioridad": 12,
+    "tanda": 3,
+    "tiempo_informe": "No indicado",
+    "repeticion": "Una sola vez",
+    "enlace": "https://www.youtube.com/watch?v=BIVKox8k_dg",
+    "tipo": "yt-ver-like-comentario",
+    "tipo_etiqueta": "YouTube · Ver, like y comentario",
+    "pasos": [
+      "Buscar y abrir https://www.youtube.com/watch?v=BIVKox8k_dg (TEGROM) desde el buscador de YouTube.",
+      "Ver completo (1:42), dar Me gusta y publicar comentario en ruso (avatar medusas @bitivsc9016).",
+      "Enviar informe el 31/12/2026 ~2:04 p.m."
+    ],
+    "informe": "TEGROM · 1:42 desde buscador + like + comentario en ruso (avatar medusas @bitivsc9016) · enviada 31/12 ~2:04 p.m.",
+    "nota_estado": "TEGROM · 1:42 desde buscador + like + comentario en ruso (avatar medusas @bitivsc9016) · enviada 31/12 ~2:04 p.m.",
+    "imagen": null,
+    "comprobaciones": []
+  },
+  {
     "id": "3147549",
     "titulo": "Registro Hotskins",
     "pago": "14,00 ₽",
@@ -339,6 +412,23 @@
     "tipo_etiqueta": "Web · Like en concurso",
     "pasos": [],
     "informe": "Exige teléfono ruso o chatbot de VK (y bloquea VPN de EE. UU.).",
+    "imagen": null,
+    "comprobaciones": []
+  },
+  {
+    "id": "3205509",
+    "titulo": "YouTube Search & Watch 8m (rob run cheat)",
+    "pago": "3.50 ₽",
+    "anunciante": "gabestar",
+    "estado": "descartada_requisitos",
+    "prioridad": 5,
+    "tiempo_informe": "No indicado",
+    "repeticion": "No indicada",
+    "enlace": "",
+    "tipo": "yt-ver",
+    "tipo_etiqueta": "YouTube · Solo ver",
+    "pasos": [],
+    "informe": "Exige 50 XP (cuenta en 11/50 XP) y pide YouTube sin VPN.",
     "imagen": null,
     "comprobaciones": []
   }
