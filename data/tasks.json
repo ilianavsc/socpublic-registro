@@ -403,6 +403,56 @@
     "comprobaciones": []
   },
   {
+    "id": "1214981",
+    "plataforma": "aviso",
+    "titulo": "Suscribirse y reaccionar en Telegram (@severina_music)",
+    "pago": "0.50 ₽",
+    "monto": 0.50,
+    "estado": "hecha",
+    "estado_pago": "en_revision",
+    "anunciante": "smmvip",
+    "prioridad": 16,
+    "tanda": 4,
+    "tiempo_informe": "No indicado",
+    "repeticion": "Una sola vez",
+    "enlace": "https://t.me/severina_music",
+    "tipo": "tg-suscripcion",
+    "tipo_etiqueta": "Telegram · Suscripción",
+    "pasos": [
+      "Abrir https://t.me/severina_music, suscribirse al canal y reaccionar en 2 posts.",
+      "Enviar informe el 31/12/2026 5:01 p.m."
+    ],
+    "informe": "@severina_music · Suscripción + reacciones en 2 posts · enviada 31/12 5:01 p.m. (1,674 aprobadas / 1 rechazada)",
+    "nota_estado": "@severina_music · Suscripción + reacciones en 2 posts · enviada 31/12 5:01 p.m. (1,674 aprobadas / 1 rechazada)",
+    "imagen": null,
+    "comprobaciones": []
+  },
+  {
+    "id": "1397811",
+    "plataforma": "aviso",
+    "titulo": "Seguir y dar likes en Instagram (@derevopark)",
+    "pago": "0.50 ₽",
+    "monto": 0.50,
+    "estado": "hecha",
+    "estado_pago": "en_revision",
+    "anunciante": "smmvip",
+    "prioridad": 17,
+    "tanda": 4,
+    "tiempo_informe": "No indicado",
+    "repeticion": "Una sola vez",
+    "enlace": "https://www.instagram.com/derevopark/",
+    "tipo": "ig-suscripcion",
+    "tipo_etiqueta": "Instagram · Seguir y likes",
+    "pasos": [
+      "Abrir https://www.instagram.com/derevopark/, seguir la cuenta y dar 2 likes en publicaciones.",
+      "Enviar informe el 31/12/2026 5:04 p.m."
+    ],
+    "informe": "@derevopark · Seguimiento + 2 likes en publicaciones · enviada 31/12 5:04 p.m. (2,567 aprobadas / 0 rechazadas)",
+    "nota_estado": "@derevopark · Seguimiento + 2 likes en publicaciones · enviada 31/12 5:04 p.m. (2,567 aprobadas / 0 rechazadas)",
+    "imagen": null,
+    "comprobaciones": []
+  },
+  {
     "id": "3147549",
     "plataforma": "socpublic",
     "titulo": "Registro Hotskins",
