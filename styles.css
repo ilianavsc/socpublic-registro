@@ -4330,6 +4330,380 @@ textarea.field-input {
   height: 16px;
 }
 
+/* Tandas de 5 tareas ------------------------------------------------------- */
+
+.tanda-group {
+  --tanda-bg: #eef7f3;
+  --tanda-surface: rgba(255, 253, 247, 0.88);
+  --tanda-border: rgba(21, 110, 92, 0.24);
+  --tanda-accent: #146c5a;
+  --tanda-soft: rgba(20, 108, 90, 0.11);
+  --tanda-pill-bg: #d7f2e8;
+  --tanda-pill-ink: #0f4f42;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(18px, 2.4vw, 26px);
+  border: 1.5px solid var(--tanda-border);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(520px 180px at 100% 0%, var(--tanda-soft), transparent 72%),
+    var(--tanda-bg);
+  box-shadow: 0 18px 40px -34px rgba(20, 35, 29, 0.35);
+}
+
+.tanda-group[data-tanda-tone="1"] {
+  --tanda-bg: #ecf6f2;
+  --tanda-border: rgba(20, 108, 90, 0.26);
+  --tanda-accent: #146c5a;
+  --tanda-soft: rgba(20, 108, 90, 0.12);
+  --tanda-pill-bg: #d3f1e5;
+  --tanda-pill-ink: #0f4f42;
+}
+
+.tanda-group[data-tanda-tone="2"] {
+  --tanda-bg: #f1effa;
+  --tanda-border: rgba(86, 65, 166, 0.26);
+  --tanda-accent: #5641a6;
+  --tanda-soft: rgba(86, 65, 166, 0.12);
+  --tanda-pill-bg: #e5dfff;
+  --tanda-pill-ink: #3c2b7d;
+}
+
+.tanda-group[data-tanda-tone="3"] {
+  --tanda-bg: #fbf4e6;
+  --tanda-border: rgba(154, 98, 17, 0.26);
+  --tanda-accent: #8f570d;
+  --tanda-soft: rgba(154, 98, 17, 0.12);
+  --tanda-pill-bg: #f6e4bc;
+  --tanda-pill-ink: #643c06;
+}
+
+.tanda-group[data-tanda-tone="4"] {
+  --tanda-bg: #fcf0eb;
+  --tanda-border: rgba(166, 67, 42, 0.26);
+  --tanda-accent: #a6432a;
+  --tanda-soft: rgba(166, 67, 42, 0.11);
+  --tanda-pill-bg: #f9dbd0;
+  --tanda-pill-ink: #722b19;
+}
+
+.task-grid[data-animate="true"] .tanda-group {
+  animation: card-in 440ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 65ms);
+}
+
+.tanda-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+
+.tanda-head-copy {
+  min-width: 0;
+}
+
+.tanda-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  color: var(--tanda-accent);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.tanda-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tanda-accent);
+}
+
+.tanda-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  font-weight: 590;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.tanda-subtitle {
+  margin: 5px 0 0;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.tanda-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tanda-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--tanda-border);
+  border-radius: 999px;
+  color: var(--tanda-pill-ink);
+  background: var(--tanda-pill-bg);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tanda-pill svg {
+  width: 13px;
+  height: 13px;
+}
+
+.tanda-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 13px;
+  border: 1px solid var(--tanda-border);
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--tanda-surface);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.tanda-toggle:hover {
+  border-color: var(--tanda-accent);
+  background: #fffdf7;
+  transform: translateY(-1px);
+}
+
+.tanda-toggle svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 200ms ease;
+}
+
+.tanda-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.tanda-meter {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--tanda-soft);
+}
+
+.tanda-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tanda-accent);
+  transition: width 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tanda-compact-list {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tanda-compact-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 12px 15px;
+  border: 1px solid rgba(20, 35, 29, 0.1);
+  border-radius: 16px;
+  background: var(--tanda-surface);
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.tanda-compact-item:hover {
+  border-color: var(--tanda-border);
+  background: var(--card);
+}
+
+.tanda-compact-pos {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--tanda-border);
+  border-radius: 11px;
+  color: var(--tanda-pill-ink);
+  background: var(--tanda-pill-bg);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.tanda-compact-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tanda-compact-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 9px;
+  margin-bottom: 2px;
+}
+
+.tanda-compact-id {
+  color: var(--tanda-accent);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.tanda-compact-type {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  background: var(--tanda-soft);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.tanda-compact-title {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tanda-compact-side {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 10px;
+}
+
+.tanda-compact-pay {
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tanda-compact-action {
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  background: transparent;
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.tanda-compact-action:hover {
+  border-color: var(--ink);
+  background: rgba(20, 35, 29, 0.06);
+}
+
+.tanda-cards {
+  display: grid;
+  gap: 18px;
+}
+
+.tanda-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tanda-slots-grid .slot-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.tanda-group .slot-card {
+  border-color: var(--tanda-border);
+  background: rgba(255, 253, 247, 0.72);
+}
+
+.tanda-group .slot-index {
+  border-color: var(--tanda-border);
+  color: var(--tanda-pill-ink);
+  background: var(--tanda-pill-bg);
+}
+
+.tanda-group .slot-kicker {
+  color: var(--tanda-accent);
+}
+
+.tanda-group .slot-mark {
+  border-color: var(--tanda-border);
+  color: var(--tanda-accent);
+}
+
+@media (max-width: 760px) {
+  .tanda-group {
+    gap: 13px;
+    padding: 15px;
+    border-radius: 22px;
+  }
+
+  .tanda-slots-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tanda-compact-item {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding: 12px;
+  }
+
+  .tanda-compact-title {
+    white-space: normal;
+  }
+
+  .tanda-compact-side {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(20, 35, 29, 0.12);
+  }
+}
+
 @media (max-width: 760px) {
   .filter-group {
     flex-wrap: wrap;

@@ -132,6 +132,7 @@
     filter: "todas",
     typeFilter: TYPE_ALL,
     sort: "pago-desc",
+    expandedTandas: new Set(),
     loaded: false,
     loading: false,
     emptyAction: null,
@@ -306,6 +307,8 @@
 
       const rawPriority = Number(raw.prioridad);
       const prioridad = Number.isInteger(rawPriority) && rawPriority > 0 ? rawPriority : index + 1;
+      const rawTanda = Number(raw.tanda);
+      const tanda = Number.isInteger(rawTanda) && rawTanda > 0 ? rawTanda : Math.ceil(prioridad / 5);
       const id = raw.id === null || raw.id === undefined ? "" : String(raw.id).trim();
       const rawEstadoText = raw.estado === null || raw.estado === undefined ? "" : String(raw.estado).trim();
       const rawEstado = rawEstadoText === "pendiente"
@@ -332,6 +335,7 @@
           pago: "",
           estado: "pendiente",
           prioridad,
+          tanda,
           tiempoInforme: "",
           repeticion: "",
           enlace: "",
@@ -404,6 +408,9 @@
         pago: String(raw.pago),
         estado: rawEstado,
         prioridad,
+        tanda: isDiscardStatus(rawEstado)
+          ? (Number.isInteger(rawTanda) && rawTanda > 0 ? rawTanda : null)
+          : tanda,
         tiempoInforme: String(raw.tiempo_informe),
         repeticion: String(raw.repeticion),
         enlace: String(raw.enlace),
@@ -1017,7 +1024,7 @@
 
     if (state.filter === "descartada" && counts.descartada === 0) {
       title = "No hay tareas descartadas.";
-      copy = "Las tareas descartadas se conservan aquí como registro, fuera de las 5 plazas.";
+      copy = "Las tareas descartadas se conservan aquí como registro, fuera de las tandas activas.";
       actionLabel = "Ver todas";
       action = "filter-todas";
     } else if (counts.todas === 0) {
@@ -1053,7 +1060,7 @@
       copy = "Prueba con otro estado o vuelve a ver todas las tareas.";
     } else if (state.filter === "descartada") {
       title = "No hay tareas descartadas.";
-      copy = "Las tareas descartadas se conservan aquí como registro, fuera de las 5 plazas.";
+      copy = "Las tareas descartadas se conservan aquí como registro, fuera de las tandas activas.";
     }
 
     dom.emptyTitle.textContent = title;
@@ -1311,7 +1318,7 @@
         createElement(
           "p",
           { class: "discard-note" },
-          "Enlace roto · fuera de la ruta activa y de las 5 plazas.",
+          `${discardStatusLabel(task.estado)} · fuera de las tandas activas.`,
         ),
         createElement("code", { class: "discard-code", title: "Estado en data/tasks.json" }, task.estado),
       );
@@ -1392,6 +1399,207 @@
     return card;
   }
 
+  function groupTasksByTanda(visibleTasks) {
+    const groups = new Map();
+    for (const task of visibleTasks) {
+      const tanda = task.tanda ?? Math.ceil(task.prioridad / 5);
+      if (!groups.has(tanda)) groups.set(tanda, []);
+      groups.get(tanda).push(task);
+    }
+    return [...groups.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([tanda, tasks]) => ({ tanda, tasks }));
+  }
+
+  function getTandaStats(tanda) {
+    const slots = getBoardSlots().filter((task) => (task.tanda ?? Math.ceil(task.prioridad / 5)) === tanda);
+    const total = slots.length;
+    const doneTasks = slots.filter((task) => !task.isPlaceholder && state.statuses.get(task.id) === STATUS.DONE);
+    const pendingCount = slots.filter((task) => task.isPlaceholder).length;
+    const activeCount = total - pendingCount;
+    const doneCount = doneTasks.length;
+    const earned = doneTasks.reduce((sum, task) => sum + task.pagoNumerico, 0);
+    const priorities = slots.map((task) => task.prioridad);
+    const minPrio = priorities.length > 0 ? Math.min(...priorities) : (tanda - 1) * 5 + 1;
+    const maxPrio = priorities.length > 0 ? Math.max(...priorities) : tanda * 5;
+    return {
+      tanda,
+      total,
+      doneCount,
+      activeCount,
+      pendingCount,
+      earned,
+      rangeLabel: `${String(minPrio).padStart(2, "0")}–${String(maxPrio).padStart(2, "0")}`,
+      isCompleted: total > 0 && doneCount === total,
+      isOpenBatch: total > 0 && pendingCount === total,
+    };
+  }
+
+  function createCompactTaskRow(task, index) {
+    const pos = String(task.prioridad).padStart(2, "0");
+    const row = createElement(
+      "li",
+      {
+        class: "tanda-compact-item",
+        "data-id": task.id,
+        "data-tipo": task.tipo || null,
+      },
+      createElement("span", { class: "tanda-compact-pos", "aria-hidden": "true" }, pos),
+      createElement(
+        "div",
+        { class: "tanda-compact-main" },
+        createElement(
+          "div",
+          { class: "tanda-compact-meta" },
+          createElement("span", { class: "tanda-compact-id" }, `#${task.id}`),
+          task.tipo
+            ? createElement("span", { class: "tanda-compact-type", title: `Tipo: ${task.tipo}` }, task.tipoEtiqueta)
+            : null,
+        ),
+        createElement("p", { class: "tanda-compact-title" }, task.titulo),
+      ),
+      createElement(
+        "div",
+        { class: "tanda-compact-side" },
+        createElement("span", { class: "tanda-compact-pay" }, task.pago),
+        createElement(
+          "span",
+          { class: "status-badge", "data-status": STATUS.DONE },
+          createIcon("check"),
+          createElement("span", { class: "status-text" }, "Hecha"),
+        ),
+        createElement(
+          "button",
+          {
+            class: "tanda-compact-action",
+            type: "button",
+            "data-open-checklist": task.id,
+            "aria-label": `Revisar checklist de la tarea ${task.id}: ${task.titulo}`,
+          },
+          "Checklist",
+        ),
+      ),
+    );
+    row.style.setProperty("--i", String(index));
+    return row;
+  }
+
+  function createTandaSection(group, groupIndex) {
+    const { tanda, tasks } = group;
+    const stats = getTandaStats(tanda);
+    const tone = ((tanda - 1) % 4) + 1;
+    const headingId = `tanda-heading-${tanda}`;
+    const percent = stats.total === 0 ? 0 : Math.round((stats.doneCount / stats.total) * 100);
+    const canCollapse = stats.isCompleted && state.filter === "todas" && state.typeFilter === TYPE_ALL;
+    const isCompact = canCollapse && !state.expandedTandas.has(tanda);
+    const batchState = stats.isCompleted ? "completa" : stats.isOpenBatch ? "abierta" : "en-curso";
+
+    let titleText;
+    let subtitleText;
+    let pillText;
+    if (stats.isCompleted) {
+      titleText = `Tanda ${tanda} completada`;
+      subtitleText = stats.earned > 0
+        ? `Las ${stats.total} tareas están hechas · ${formatRub(stats.earned)} acumulados.`
+        : `Las ${stats.total} tareas de esta tanda están hechas.`;
+      pillText = `${stats.doneCount}/${stats.total} hechas`;
+    } else if (stats.isOpenBatch) {
+      titleText = `Tanda ${tanda} · Próximas ${stats.total} tareas`;
+      subtitleText = `Espacio listo para elegir y registrar el siguiente lote (${stats.rangeLabel}).`;
+      pillText = `${stats.doneCount}/${stats.total} · ${stats.pendingCount} huecos`;
+    } else {
+      titleText = `Tanda ${tanda} en curso`;
+      subtitleText = `${stats.doneCount} de ${stats.total} hechas · ${stats.pendingCount} ${stats.pendingCount === 1 ? "hueco pendiente" : "huecos pendientes"}.`;
+      pillText = `${stats.doneCount}/${stats.total} hechas`;
+    }
+
+    const toggleButton = canCollapse
+      ? createElement(
+          "button",
+          {
+            class: "tanda-toggle",
+            type: "button",
+            "data-toggle-tanda": String(tanda),
+            "aria-expanded": String(!isCompact),
+          },
+          isCompact ? "Ver fichas detalladas" : "Ver resumen compacto",
+          createIcon("chevron"),
+        )
+      : null;
+
+    const header = createElement(
+      "header",
+      { class: "tanda-head" },
+      createElement(
+        "div",
+        { class: "tanda-head-copy" },
+        createElement(
+          "p",
+          { class: "tanda-eyebrow" },
+          createElement("span", { class: "tanda-dot", "aria-hidden": "true" }),
+          `Tanda ${String(tanda).padStart(2, "0")} · Puestos ${stats.rangeLabel}`,
+        ),
+        createElement("h3", { class: "tanda-title", id: headingId }, titleText),
+        createElement("p", { class: "tanda-subtitle" }, subtitleText),
+      ),
+      createElement(
+        "div",
+        { class: "tanda-head-actions" },
+        createElement(
+          "span",
+          { class: "tanda-pill" },
+          stats.isCompleted ? createIcon("check") : null,
+          pillText,
+        ),
+        toggleButton,
+      ),
+    );
+
+    const meter = createElement(
+      "div",
+      { class: "tanda-meter", "aria-hidden": "true" },
+      createElement("span", { style: `width: ${percent}%` }),
+    );
+
+    let content;
+    if (isCompact) {
+      const ordered = [...tasks].sort((a, b) => a.prioridad - b.prioridad || a.orden - b.orden);
+      content = createElement(
+        "ol",
+        { class: "tanda-compact-list", "aria-label": `Resumen de la tanda ${tanda}` },
+        ...ordered.map((task, idx) => createCompactTaskRow(task, idx)),
+      );
+    } else if (tasks.every((task) => task.isPlaceholder)) {
+      content = createElement(
+        "div",
+        { class: "tanda-slots-grid" },
+        ...tasks.map((task, idx) => createSlotCard(task, idx)),
+      );
+    } else {
+      content = createElement(
+        "div",
+        { class: "tanda-cards" },
+        ...tasks.map((task, idx) => (task.isPlaceholder ? createSlotCard(task, idx) : createTaskCard(task, idx))),
+      );
+    }
+
+    const section = createElement(
+      "section",
+      {
+        class: `tanda-group${isCompact ? " is-compact" : ""}`,
+        "data-tanda": String(tanda),
+        "data-tanda-tone": String(tone),
+        "data-tanda-state": batchState,
+        "aria-labelledby": headingId,
+      },
+      header,
+      meter,
+      content,
+    );
+    section.style.setProperty("--i", String(groupIndex));
+    return section;
+  }
+
   function renderBoard({ animate = false } = {}) {
     syncControls();
     updateFilterCounts();
@@ -1405,9 +1613,12 @@
     dom.grid.dataset.animate = animate ? "true" : "false";
 
     const fragment = document.createDocumentFragment();
-    visible.forEach((task, index) =>
-      fragment.append(task.isPlaceholder ? createSlotCard(task, index) : createTaskCard(task, index)),
-    );
+    if (state.filter === "descartada") {
+      visible.forEach((task, index) => fragment.append(createTaskCard(task, index)));
+    } else {
+      const groups = groupTasksByTanda(visible);
+      groups.forEach((group, groupIndex) => fragment.append(createTandaSection(group, groupIndex)));
+    }
     dom.grid.replaceChildren(fragment);
 
     updateResults(visible.length);
@@ -2322,6 +2533,18 @@
 
   function handleGridClick(event) {
     if (!(event.target instanceof Element)) return;
+    const toggleButton = event.target.closest("[data-toggle-tanda]");
+    if (toggleButton) {
+      const tanda = Number(toggleButton.dataset.toggleTanda);
+      if (Number.isInteger(tanda) && tanda > 0) {
+        if (state.expandedTandas.has(tanda)) state.expandedTandas.delete(tanda);
+        else state.expandedTandas.add(tanda);
+        renderBoard({ animate: false });
+        const nextToggle = dom.grid.querySelector(`[data-toggle-tanda="${tanda}"]`);
+        if (nextToggle instanceof HTMLElement) nextToggle.focus({ preventScroll: true });
+      }
+      return;
+    }
     const checklistButton = event.target.closest("[data-open-checklist]");
     if (checklistButton) {
       openChecklistTask(checklistButton.dataset.openChecklist);
