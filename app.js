@@ -1181,19 +1181,63 @@
     }
   }
 
+  function formatPosRange(count) {
+    if (!Number.isInteger(count) || count <= 0) return "";
+    if (count === 1) return "01";
+    return `01–${String(count).padStart(2, "0")}`;
+  }
+
+  function formatTandaSummary(count) {
+    if (!Number.isInteger(count) || count <= 0) return "";
+    const full = Math.floor(count / 5);
+    const rem = count % 5;
+    if (full === 0) return `1 tanda (${rem}/5)`;
+    if (rem === 0) return `${full} ${full === 1 ? "tanda" : "tandas"} (5/5)`;
+    return `${full} ${full === 1 ? "tanda completa" : "tandas completas"} + ${rem}/5`;
+  }
+
+  function groupTasksIntoTandas(tasks, size = 5) {
+    const groups = [];
+    for (let offset = 0; offset < tasks.length; offset += size) {
+      const tanda = Math.floor(offset / size) + 1;
+      const items = tasks.slice(offset, offset + size);
+      groups.push({
+        tanda,
+        tone: ((tanda - 1) % 4) + 1,
+        start: offset + 1,
+        end: offset + size,
+        items,
+      });
+    }
+    return groups;
+  }
+
   function updateSummary() {
     const boardSlots = getBoardSlots().filter(matchesPlatformFilter);
     const activeTasks = boardSlots.filter((task) => !task.isPlaceholder);
+    const discardedTasks = getDiscardedTasks().filter(matchesPlatformFilter);
     const doneCount = activeTasks.filter((task) => state.statuses.get(task.id) === STATUS.DONE).length;
     const paidTasks = activeTasks.filter((task) => getPayStatus(task) === "pagada");
     const reviewTasks = activeTasks.filter((task) => getPayStatus(task) === "en_revision");
     const paidTotal = paidTasks.reduce((sum, task) => sum + task.pagoNumerico, 0);
-    const priorities = boardSlots.map((task) => task.prioridad);
-    const minPrio = priorities.length > 0 ? Math.min(...priorities) : 1;
-    const maxPrio = priorities.length > 0 ? Math.max(...priorities) : 0;
-    const rangeLabel = maxPrio > 0
-      ? `Posiciones ${String(minPrio).padStart(2, "0")}–${String(maxPrio).padStart(2, "0")}`
-      : "Sin posiciones registradas";
+    const reviewTandaSummary = formatTandaSummary(reviewTasks.length);
+
+    let rangeLabel = "Sin posiciones registradas";
+    if (state.filter === "pagada") {
+      rangeLabel = paidTasks.length > 0 ? `Pagadas · ${formatPosRange(paidTasks.length)}` : "Pagadas · sin tareas";
+    } else if (state.filter === "en_revision") {
+      rangeLabel = reviewTasks.length > 0
+        ? `En revisión · ${formatPosRange(reviewTasks.length)}`
+        : "En revisión · sin tareas";
+    } else if (state.filter === "descartada") {
+      rangeLabel = `${discardedTasks.length} ${discardedTasks.length === 1 ? "descartada" : "descartadas"}`;
+    } else {
+      const parts = [];
+      if (paidTasks.length > 0) parts.push(`Pagadas ${formatPosRange(paidTasks.length)}`);
+      if (reviewTasks.length > 0) parts.push(`En revisión ${formatPosRange(reviewTasks.length)}`);
+      if (parts.length > 0) rangeLabel = parts.join(" · ");
+    }
+
     const platformPrefix = state.platformFilter === PLATFORM_ALL
       ? ""
       : `${getPlatformInfo(state.platformFilter).nombre} · `;
@@ -1210,43 +1254,58 @@
     }
     if (dom.kpiReview) {
       const textNode = dom.kpiReview.querySelector("span");
-      if (textNode) textNode.textContent = `${reviewTasks.length} en revisión`;
+      if (textNode) {
+        textNode.textContent = reviewTandaSummary
+          ? `${reviewTasks.length} en revisión · ${reviewTandaSummary}`
+          : `${reviewTasks.length} en revisión`;
+      }
     }
     if (dom.tabPaidSum) dom.tabPaidSum.textContent = formatRub(paidTotal);
 
     if (dom.tandaChips) {
-      const byTanda = new Map();
-      for (const task of boardSlots) {
-        const tanda = task.tanda ?? Math.ceil(task.prioridad / 5);
-        if (!byTanda.has(tanda)) byTanda.set(tanda, []);
-        byTanda.get(tanda).push(task);
+      let chipTasks = [];
+      let chipScope = "";
+      if (state.filter === "pagada") {
+        chipTasks = paidTasks;
+        chipScope = "Pagadas";
+      } else if (state.filter === "en_revision") {
+        chipTasks = reviewTasks;
+        chipScope = "En revisión";
+      } else if (state.filter === "todas") {
+        if (reviewTasks.length > 0) {
+          chipTasks = reviewTasks;
+          chipScope = "En revisión";
+        } else if (paidTasks.length > 0) {
+          chipTasks = paidTasks;
+          chipScope = "Pagadas";
+        }
       }
-      const chips = [...byTanda.entries()]
-        .sort((a, b) => a[0] - b[0])
-        .map(([tanda, items]) => {
-          const tone = ((tanda - 1) % 4) + 1;
-          const tandaDone = items.filter((t) => !t.isPlaceholder && state.statuses.get(t.id) === STATUS.DONE).length;
-          const start = String((tanda - 1) * 5 + 1).padStart(2, "0");
-          const end = String(tanda * 5).padStart(2, "0");
-          const pct = Math.min(100, Math.round((tandaDone / 5) * 100));
-          return createElement(
+
+      const groups = groupTasksIntoTandas(chipTasks, 5);
+      const chips = groups.map(({ tanda, tone, start, end, items }) => {
+        const count = items.filter((t) => !t.isPlaceholder).length;
+        const startLabel = String(start).padStart(2, "0");
+        const endLabel = String(end).padStart(2, "0");
+        const pct = Math.min(100, Math.round((count / 5) * 100));
+        return createElement(
+          "div",
+          { class: "tanda-chip", "data-tanda-tone": String(tone) },
+          createElement(
             "div",
-            { class: "tanda-chip", "data-tanda-tone": String(tone) },
-            createElement(
-              "div",
-              { class: "tanda-chip-head" },
-              createElement("span", { class: "tanda-chip-dot", "aria-hidden": "true" }),
-              createElement("strong", {}, `Tanda ${tanda}`),
-              createElement("span", { class: "tanda-chip-range" }, `${start}–${end}`),
-              createElement("span", { class: "tanda-chip-count" }, `${tandaDone}/5`),
-            ),
-            createElement(
-              "div",
-              { class: "tanda-chip-meter", "aria-hidden": "true" },
-              createElement("span", { style: `width: ${pct}%` }),
-            ),
-          );
-        });
+            { class: "tanda-chip-head" },
+            createElement("span", { class: "tanda-chip-dot", "aria-hidden": "true" }),
+            createElement("strong", {}, `Tanda ${tanda}`),
+            createElement("span", { class: "tanda-chip-range" }, `${startLabel}–${endLabel}`),
+            chipScope ? createElement("span", { class: "tanda-chip-scope" }, chipScope) : null,
+            createElement("span", { class: "tanda-chip-count" }, `${count}/5`),
+          ),
+          createElement(
+            "div",
+            { class: "tanda-chip-meter", "aria-hidden": "true" },
+            createElement("span", { style: `width: ${pct}%` }),
+          ),
+        );
+      });
       dom.tandaChips.replaceChildren(...chips);
       dom.tandaChips.hidden = chips.length === 0;
     }
@@ -1323,9 +1382,10 @@
       state.sort === "posicion";
   }
 
-  function createSlotCard(task, index) {
+  function createSlotCard(task, index, { displayPos = null } = {}) {
     const safeId = sanitizeId(task.key);
     const titleId = `slot-title-${safeId}`;
+    const effectivePos = Number.isInteger(displayPos) && displayPos > 0 ? displayPos : task.prioridad;
     const card = createElement(
       "article",
       {
@@ -1337,7 +1397,7 @@
       createElement(
         "span",
         { class: "slot-index", "aria-hidden": "true" },
-        String(task.prioridad).padStart(2, "0"),
+        String(effectivePos).padStart(2, "0"),
       ),
       createElement(
         "div",
@@ -1633,15 +1693,20 @@
     return card;
   }
 
-  function createPositionCard(task, index) {
+  function createPositionCard(task, index, { displayPos = null, tanda = null } = {}) {
     const payStatus = getPayStatus(task);
     const isDiscarded = task.isDiscarded;
-    const posText = isDiscarded ? "×" : String(task.prioridad).padStart(2, "0");
+    const effectivePos = Number.isInteger(displayPos) && displayPos > 0 ? displayPos : task.prioridad;
+    const posText = isDiscarded ? "×" : String(effectivePos).padStart(2, "0");
     const platformIcon = getPlatformIconName(task.tipo);
     const typeLabel = task.tipoEtiqueta || task.titulo;
     const platform = task.plataforma ? getPlatformInfo(task.plataforma) : null;
-    const tanda = task.tanda ?? (isDiscarded ? null : Math.ceil(task.prioridad / 5));
-    const tandaTone = tanda ? ((tanda - 1) % 4) + 1 : null;
+    const effectiveTanda = isDiscarded
+      ? null
+      : Number.isInteger(tanda) && tanda > 0
+        ? tanda
+        : Math.ceil(effectivePos / 5);
+    const tandaTone = effectiveTanda ? ((effectiveTanda - 1) % 4) + 1 : null;
 
     let badgeIcon = "clock";
     let badgeText = "En revisión";
@@ -1819,6 +1884,7 @@
     const isReview = kind === "en_revision";
     const headingId = `pay-section-${kind}`;
     const totalAmount = tasks.reduce((sum, task) => sum + task.pagoNumerico, 0);
+    const reviewTandaBadge = isReview && tasks.length > 0 ? formatTandaSummary(tasks.length) : "";
 
     let title = "Descartadas";
     let rightChip = createElement("span", { class: "pay-section-meta" }, `${tasks.length} archivadas`);
@@ -1848,6 +1914,9 @@
         createElement("span", { class: "pay-section-dot", "aria-hidden": "true" }),
         createElement("h2", { class: "pay-section-title", id: headingId }, title),
         createElement("span", { class: "pay-section-count" }, String(tasks.length)),
+        reviewTandaBadge
+          ? createElement("span", { class: "pay-section-tandas" }, reviewTandaBadge)
+          : null,
       ),
       rightChip,
     );
@@ -1860,19 +1929,14 @@
         ...tasks.map((task, idx) => createPositionCard(task, idx)),
       );
     } else {
-      const byTanda = new Map();
-      for (const task of tasks) {
-        const tanda = task.tanda ?? Math.ceil(task.prioridad / 5);
-        if (!byTanda.has(tanda)) byTanda.set(tanda, []);
-        byTanda.get(tanda).push(task);
-      }
-      const sortedTandas = [...byTanda.entries()].sort((a, b) => a[0] - b[0]);
+      const tandaGroups = groupTasksIntoTandas(tasks, 5);
       const tandaBlocks = [];
       let cardIndex = 0;
-      for (const [tanda, tandaTasks] of sortedTandas) {
-        const tone = ((tanda - 1) % 4) + 1;
-        const start = String((tanda - 1) * 5 + 1).padStart(2, "0");
-        const end = String(tanda * 5).padStart(2, "0");
+      for (const { tanda, tone, start, end, items } of tandaGroups) {
+        const startLabel = String(start).padStart(2, "0");
+        const endLabel = String(end).padStart(2, "0");
+        const filledCount = items.filter((t) => !t.isPlaceholder).length;
+        const isFull = filledCount === 5;
         const block = createElement(
           "div",
           { class: "tanda-subblock", "data-tanda-tone": String(tone) },
@@ -1880,14 +1944,21 @@
             "div",
             { class: "tanda-subhead" },
             createElement("span", { class: "tanda-sub-dot", "aria-hidden": "true" }),
-            createElement("span", { class: "tanda-sub-label" }, `Tanda ${tanda} · ${start}–${end}`),
-            createElement("span", { class: "tanda-sub-count" }, `${tandaTasks.length}`),
+            createElement("span", { class: "tanda-sub-label" }, `Tanda ${tanda} · ${startLabel}–${endLabel}`),
+            createElement(
+              "span",
+              { class: `tanda-sub-count${isFull ? " is-full" : ""}` },
+              `${filledCount}/5`,
+            ),
           ),
           createElement(
             "div",
             { class: "pos-list" },
-            ...tandaTasks.map((task) => {
-              const card = task.isPlaceholder ? createSlotCard(task, cardIndex) : createPositionCard(task, cardIndex);
+            ...items.map((task) => {
+              const displayPos = cardIndex + 1;
+              const card = task.isPlaceholder
+                ? createSlotCard(task, cardIndex, { displayPos })
+                : createPositionCard(task, cardIndex, { displayPos, tanda });
               cardIndex += 1;
               return card;
             }),
