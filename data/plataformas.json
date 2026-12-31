@@ -1,0 +1,21 @@
+{
+  "socpublic": {
+    "nombre": "SocPublic",
+    "sigla": "SP",
+    "apodo": "ivscbit",
+    "saldo_total": 17.08,
+    "pagado_tareas": 16.54,
+    "extra_visitas": 0.54,
+    "xp": "11 / 50 XP",
+    "nivel": "Principiante"
+  },
+  "aviso": {
+    "nombre": "Aviso",
+    "sigla": "AV",
+    "apodo": "ivscbit",
+    "id": "3532394",
+    "saldo_total": 3.54,
+    "estado": "Maestro",
+    "puntos": 608
+  }
+}

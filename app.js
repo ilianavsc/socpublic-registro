@@ -2,6 +2,7 @@
   "use strict";
 
   const DATA_URL = "data/tasks.json";
+  const PLATFORMS_URL = "data/plataformas.json";
   const PROMPT_URL = "data/prompt-maestro.json";
   const ESTADO_KEY = "socpublic-registro:estado:v1";
   const CHECKLIST_KEY = "socpublic-registro:checklist:v1";
@@ -24,12 +25,17 @@
     respuesta: { label: "Respuesta", icon: "message" },
   });
   const SORT_COPY = Object.freeze({
-    posicion: "por posición (01–05)",
+    posicion: "por posición",
     "pago-desc": "de mayor a menor monto",
     "pago-asc": "de menor a mayor monto",
   });
   const FILTER_VALUES = ["todas", "pagada", "en_revision", "descartada"];
   const TYPE_ALL = "todos";
+  const PLATFORM_ALL = "todas";
+  const PLATFORM_FALLBACK = Object.freeze({
+    socpublic: { nombre: "SocPublic", sigla: "SP" },
+    aviso: { nombre: "Aviso", sigla: "AV" },
+  });
 
   // Dimensiones de las capturas para reservar su espacio antes de que carguen.
   const IMAGE_SIZES = Object.freeze({
@@ -102,6 +108,11 @@
     results: document.getElementById("results-summary"),
     resetView: document.getElementById("reset-view"),
     filterButtons: Array.from(document.querySelectorAll(".filter-button")),
+    platformFilterGroup: document.getElementById("platform-filter-group"),
+    platformBar: document.getElementById("platform-bar"),
+    platformTotal: document.getElementById("platform-total"),
+    platformTotalSub: document.getElementById("platform-total-sub"),
+    platformCards: document.getElementById("platform-cards"),
     sortOrder: document.getElementById("sort-order"),
     typeFilter: document.getElementById("type-filter"),
     tandaSummaryBar: document.getElementById("tanda-summary-bar"),
@@ -110,8 +121,7 @@
     kpiDone: document.getElementById("kpi-done"),
     kpiPaid: document.getElementById("kpi-paid"),
     kpiReview: document.getElementById("kpi-review"),
-    tandaBarMeter: document.getElementById("tanda-bar-meter"),
-    tandaBarFill: document.getElementById("tanda-bar-fill"),
+    tandaChips: document.getElementById("tanda-chips"),
     tabPaidSum: document.getElementById("tab-paid-sum"),
     runbook: document.getElementById("checklist"),
     checklistIntro: document.getElementById("checklist-intro"),
@@ -145,10 +155,12 @@
 
   const state = {
     tasks: [],
+    platforms: new Map(),
     statuses: new Map(),
     checklists: new Map(),
     evidence: new Map(),
     filter: "todas",
+    platformFilter: PLATFORM_ALL,
     typeFilter: TYPE_ALL,
     sort: "posicion",
     expandedTandas: new Set(),
@@ -321,6 +333,7 @@
       "estado_pago",
       "monto",
       "anunciante",
+      "plataforma",
     ];
 
     return payload.map((raw, index) => {
@@ -354,6 +367,7 @@
         return {
           key: `slot-${prioridad}-${index}`,
           id: "",
+          plataforma: "",
           titulo: "",
           pago: "",
           estado: "pendiente",
@@ -427,6 +441,7 @@
       const tipoEtiqueta = raw.tipo_etiqueta === null || raw.tipo_etiqueta === undefined ? "" : String(raw.tipo_etiqueta).trim();
       const notaEstado = raw.nota_estado === null || raw.nota_estado === undefined ? "" : String(raw.nota_estado).trim();
       const anunciante = raw.anunciante === null || raw.anunciante === undefined ? "" : String(raw.anunciante).trim();
+      const plataforma = raw.plataforma === null || raw.plataforma === undefined ? "" : String(raw.plataforma).trim().toLowerCase();
       const rawEstadoPago = raw.estado_pago === null || raw.estado_pago === undefined ? "" : String(raw.estado_pago).trim().toLowerCase();
       const estadoPago = rawEstadoPago === "pagada" || rawEstadoPago === "en_revision" ? rawEstadoPago : "";
       const monto = typeof raw.monto === "number" && Number.isFinite(raw.monto) ? raw.monto : null;
@@ -439,6 +454,7 @@
       return {
         key: id,
         id,
+        plataforma,
         titulo: String(raw.titulo),
         pago: String(raw.pago),
         monto,
@@ -941,9 +957,55 @@
     return "tag";
   }
 
+  function getPlatformInfo(key) {
+    const clean = String(key || "").trim().toLowerCase();
+    if (!clean) return { key: "", nombre: "Plataforma", sigla: "MT" };
+    const loaded = state.platforms.get(clean);
+    if (loaded) return loaded;
+    const fallback = PLATFORM_FALLBACK[clean];
+    if (fallback) return { key: clean, ...fallback };
+    const sigla = clean.slice(0, 2).toUpperCase();
+    const nombre = clean.charAt(0).toUpperCase() + clean.slice(1);
+    return { key: clean, nombre, sigla };
+  }
+
+  function normalizePlatforms(payload) {
+    const result = new Map();
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return result;
+    for (const [rawKey, entry] of Object.entries(payload)) {
+      if (!entry || typeof entry !== "object") continue;
+      const key = String(rawKey).trim().toLowerCase();
+      if (!key) continue;
+      const fallback = PLATFORM_FALLBACK[key] || {
+        nombre: key.charAt(0).toUpperCase() + key.slice(1),
+        sigla: key.slice(0, 2).toUpperCase(),
+      };
+      result.set(key, {
+        key,
+        nombre: entry.nombre ? String(entry.nombre).trim() : fallback.nombre,
+        sigla: entry.sigla ? String(entry.sigla).trim().toUpperCase() : fallback.sigla,
+        apodo: entry.apodo ? String(entry.apodo).trim() : "",
+        idCuenta: entry.id ? String(entry.id).trim() : "",
+        saldoTotal: Number.isFinite(Number(entry.saldo_total)) ? Number(entry.saldo_total) : 0,
+        pagadoTareas: Number.isFinite(Number(entry.pagado_tareas)) ? Number(entry.pagado_tareas) : null,
+        extraVisitas: Number.isFinite(Number(entry.extra_visitas)) ? Number(entry.extra_visitas) : null,
+        xp: entry.xp ? String(entry.xp).trim() : "",
+        nivel: entry.nivel ? String(entry.nivel).trim() : "",
+        estado: entry.estado ? String(entry.estado).trim() : "",
+        puntos: Number.isFinite(Number(entry.puntos)) ? Number(entry.puntos) : null,
+      });
+    }
+    return result;
+  }
+
+  function matchesPlatformFilter(task) {
+    return state.platformFilter === PLATFORM_ALL || task.plataforma === state.platformFilter;
+  }
+
   function getCounts() {
     const counts = { todas: 0, pagada: 0, en_revision: 0, descartada: 0 };
     for (const task of state.tasks) {
+      if (!matchesPlatformFilter(task)) continue;
       if (task.isDiscarded) {
         counts.descartada += 1;
         continue;
@@ -972,10 +1034,10 @@
 
   function getVisibleTasks() {
     if (state.filter === "descartada") {
-      return getDiscardedTasks().filter(matchesTypeFilter).sort((a, b) => a.orden - b.orden);
+      return getDiscardedTasks().filter((task) => matchesPlatformFilter(task) && matchesTypeFilter(task)).sort((a, b) => a.orden - b.orden);
     }
     const visible = getBoardSlots().filter((task) => {
-      if (!matchesTypeFilter(task)) return false;
+      if (!matchesPlatformFilter(task) || !matchesTypeFilter(task)) return false;
       if (state.filter === "todas") return true;
       return getPayStatus(task) === state.filter;
     });
@@ -991,8 +1053,103 @@
     for (const button of dom.filterButtons) {
       button.setAttribute("aria-pressed", String(button.dataset.filter === state.filter));
     }
+    if (dom.platformFilterGroup) {
+      for (const button of dom.platformFilterGroup.querySelectorAll("[data-platform-filter]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.platformFilter === state.platformFilter));
+      }
+    }
+    if (dom.platformCards) {
+      for (const card of dom.platformCards.querySelectorAll("[data-platform-card]")) {
+        const active = card.dataset.platformCard === state.platformFilter;
+        card.classList.toggle("is-active", active);
+        card.setAttribute("aria-pressed", String(active));
+      }
+    }
     dom.sortOrder.value = state.sort;
     dom.typeFilter.value = state.typeFilter;
+  }
+
+  function getPlatformList() {
+    const keys = new Set(state.platforms.keys());
+    for (const task of state.tasks) {
+      if (task.plataforma) keys.add(task.plataforma);
+    }
+    return [...keys].map((key) => getPlatformInfo(key));
+  }
+
+  function renderPlatformControls() {
+    const platforms = getPlatformList();
+    if (dom.platformFilterGroup) {
+      const buttons = [
+        createElement(
+          "button",
+          {
+            class: "platform-filter-btn",
+            type: "button",
+            "data-platform-filter": PLATFORM_ALL,
+            "aria-pressed": String(state.platformFilter === PLATFORM_ALL),
+          },
+          "Todas",
+        ),
+        ...platforms.map((platform) =>
+          createElement(
+            "button",
+            {
+              class: "platform-filter-btn",
+              type: "button",
+              "data-platform-filter": platform.key,
+              "aria-pressed": String(state.platformFilter === platform.key),
+            },
+            createElement("span", { class: "plat-badge plat-badge-mini", "data-platform": platform.key }, platform.sigla),
+            platform.nombre,
+          ),
+        ),
+      ];
+      dom.platformFilterGroup.replaceChildren(...buttons);
+    }
+
+    if (dom.platformCards && dom.platformTotal) {
+      const totalCombined = [...state.platforms.values()].reduce((sum, p) => sum + p.saldoTotal, 0);
+      dom.platformTotal.textContent = formatRub(totalCombined);
+      if (dom.platformTotalSub) {
+        const count = state.platforms.size;
+        dom.platformTotalSub.textContent = `${count} ${count === 1 ? "plataforma activa" : "plataformas activas"}`;
+      }
+
+      const cards = [...state.platforms.values()].map((platform) => {
+        const metaParts = [];
+        if (platform.pagadoTareas !== null && platform.extraVisitas !== null) {
+          metaParts.push(`${platform.pagadoTareas.toFixed(2)} tareas + ${platform.extraVisitas.toFixed(2)} visitas`);
+        }
+        if (platform.xp) metaParts.push(platform.xp);
+        if (platform.nivel) metaParts.push(platform.nivel);
+        if (platform.idCuenta) metaParts.push(`ID ${platform.idCuenta}`);
+        if (platform.estado) metaParts.push(platform.estado);
+        if (platform.puntos !== null) metaParts.push(`${platform.puntos} pts`);
+
+        return createElement(
+          "button",
+          {
+            class: `platform-card${state.platformFilter === platform.key ? " is-active" : ""}`,
+            type: "button",
+            "data-platform-card": platform.key,
+            "aria-pressed": String(state.platformFilter === platform.key),
+            title: `Filtrar tareas de ${platform.nombre}`,
+          },
+          createElement(
+            "span",
+            { class: "platform-card-top" },
+            createElement("span", { class: "plat-badge", "data-platform": platform.key }, platform.sigla),
+            createElement("span", { class: "platform-card-name" }, platform.nombre),
+            createElement("strong", { class: "platform-card-amount" }, formatRub(platform.saldoTotal)),
+          ),
+          metaParts.length > 0
+            ? createElement("span", { class: "platform-card-meta" }, metaParts.join(" · "))
+            : null,
+        );
+      });
+      dom.platformCards.replaceChildren(...cards);
+    }
   }
 
   function getTypeOptions() {
@@ -1025,24 +1182,27 @@
   }
 
   function updateSummary() {
-    const boardSlots = getBoardSlots();
-    const activeTasks = getActiveTasks();
-    const total = boardSlots.length;
+    const boardSlots = getBoardSlots().filter(matchesPlatformFilter);
+    const activeTasks = boardSlots.filter((task) => !task.isPlaceholder);
     const doneCount = activeTasks.filter((task) => state.statuses.get(task.id) === STATUS.DONE).length;
     const paidTasks = activeTasks.filter((task) => getPayStatus(task) === "pagada");
     const reviewTasks = activeTasks.filter((task) => getPayStatus(task) === "en_revision");
     const paidTotal = paidTasks.reduce((sum, task) => sum + task.pagoNumerico, 0);
-    const percent = total === 0 ? 0 : Math.round((doneCount / total) * 100);
     const priorities = boardSlots.map((task) => task.prioridad);
     const minPrio = priorities.length > 0 ? Math.min(...priorities) : 1;
-    const maxPrio = priorities.length > 0 ? Math.max(...priorities) : 5;
-    const rangeLabel = `${String(minPrio).padStart(2, "0")}–${String(maxPrio).padStart(2, "0")}`;
+    const maxPrio = priorities.length > 0 ? Math.max(...priorities) : 0;
+    const rangeLabel = maxPrio > 0
+      ? `Posiciones ${String(minPrio).padStart(2, "0")}–${String(maxPrio).padStart(2, "0")}`
+      : "Sin posiciones registradas";
+    const platformPrefix = state.platformFilter === PLATFORM_ALL
+      ? ""
+      : `${getPlatformInfo(state.platformFilter).nombre} · `;
 
-    if (dom.tandaBarRange) dom.tandaBarRange.textContent = `Tanda 1 · Posiciones ${rangeLabel}`;
-    if (dom.tandaBarFraction) dom.tandaBarFraction.textContent = `(${doneCount}/${total})`;
+    if (dom.tandaBarRange) dom.tandaBarRange.textContent = `${platformPrefix}${rangeLabel}`;
+    if (dom.tandaBarFraction) dom.tandaBarFraction.textContent = `(${doneCount} hechas)`;
     if (dom.kpiDone) {
       const textNode = dom.kpiDone.querySelector("span");
-      if (textNode) textNode.textContent = `${doneCount}/${total} hechas`;
+      if (textNode) textNode.textContent = `${doneCount} hechas`;
     }
     if (dom.kpiPaid) {
       const textNode = dom.kpiPaid.querySelector("span:last-child");
@@ -1053,11 +1213,43 @@
       if (textNode) textNode.textContent = `${reviewTasks.length} en revisión`;
     }
     if (dom.tabPaidSum) dom.tabPaidSum.textContent = formatRub(paidTotal);
-    if (dom.tandaBarMeter) {
-      dom.tandaBarMeter.setAttribute("aria-valuemax", String(total));
-      dom.tandaBarMeter.setAttribute("aria-valuenow", String(doneCount));
+
+    if (dom.tandaChips) {
+      const byTanda = new Map();
+      for (const task of boardSlots) {
+        const tanda = task.tanda ?? Math.ceil(task.prioridad / 5);
+        if (!byTanda.has(tanda)) byTanda.set(tanda, []);
+        byTanda.get(tanda).push(task);
+      }
+      const chips = [...byTanda.entries()]
+        .sort((a, b) => a[0] - b[0])
+        .map(([tanda, items]) => {
+          const tone = ((tanda - 1) % 4) + 1;
+          const tandaDone = items.filter((t) => !t.isPlaceholder && state.statuses.get(t.id) === STATUS.DONE).length;
+          const start = String((tanda - 1) * 5 + 1).padStart(2, "0");
+          const end = String(tanda * 5).padStart(2, "0");
+          const pct = Math.min(100, Math.round((tandaDone / 5) * 100));
+          return createElement(
+            "div",
+            { class: "tanda-chip", "data-tanda-tone": String(tone) },
+            createElement(
+              "div",
+              { class: "tanda-chip-head" },
+              createElement("span", { class: "tanda-chip-dot", "aria-hidden": "true" }),
+              createElement("strong", {}, `Tanda ${tanda}`),
+              createElement("span", { class: "tanda-chip-range" }, `${start}–${end}`),
+              createElement("span", { class: "tanda-chip-count" }, `${tandaDone}/5`),
+            ),
+            createElement(
+              "div",
+              { class: "tanda-chip-meter", "aria-hidden": "true" },
+              createElement("span", { style: `width: ${pct}%` }),
+            ),
+          );
+        });
+      dom.tandaChips.replaceChildren(...chips);
+      dom.tandaChips.hidden = chips.length === 0;
     }
-    if (dom.tandaBarFill) dom.tandaBarFill.style.width = `${percent}%`;
   }
 
   function updateEmptyState(visibleCount) {
@@ -1071,9 +1263,15 @@
     let actionLabel = "Ver todas";
     let action = "filter-todas";
 
-    if (state.filter === "descartada" && counts.descartada === 0) {
+    if (state.platformFilter !== PLATFORM_ALL && counts.todas === 0 && counts.descartada === 0) {
+      const platform = getPlatformInfo(state.platformFilter);
+      title = `Sin tareas en ${platform.nombre} todavía.`;
+      copy = "Cuando registres tareas de esta plataforma aparecerán aquí.";
+      actionLabel = "Ver todas las plataformas";
+      action = "platform-todas";
+    } else if (state.filter === "descartada" && counts.descartada === 0) {
       title = "No hay tareas descartadas.";
-      copy = "Las tareas descartadas se guardan aquí fuera de la tanda.";
+      copy = "Las tareas descartadas se guardan aquí fuera de las tandas activas.";
     } else if (counts.todas === 0) {
       title = "La bitácora está vacía.";
       copy = "Añade tareas en data/tasks.json para empezar.";
@@ -1110,12 +1308,19 @@
         ? "posición"
         : "posiciones";
     let suffix = showingDiscards ? "archivo de descartes" : SORT_COPY[state.sort];
+    if (state.platformFilter !== PLATFORM_ALL) {
+      suffix += ` · ${getPlatformInfo(state.platformFilter).nombre}`;
+    }
     if (state.typeFilter !== TYPE_ALL) {
       const typeLabel = getTypeOptions().find((option) => option.value === state.typeFilter)?.label ?? state.typeFilter;
       suffix += ` · ${typeLabel}`;
     }
     dom.results.textContent = `${visibleCount} de ${total} ${noun} · ${suffix}`;
-    dom.resetView.hidden = state.filter === "todas" && state.typeFilter === TYPE_ALL && state.sort === "posicion";
+    dom.resetView.hidden =
+      state.filter === "todas" &&
+      state.platformFilter === PLATFORM_ALL &&
+      state.typeFilter === TYPE_ALL &&
+      state.sort === "posicion";
   }
 
   function createSlotCard(task, index) {
@@ -1434,6 +1639,9 @@
     const posText = isDiscarded ? "×" : String(task.prioridad).padStart(2, "0");
     const platformIcon = getPlatformIconName(task.tipo);
     const typeLabel = task.tipoEtiqueta || task.titulo;
+    const platform = task.plataforma ? getPlatformInfo(task.plataforma) : null;
+    const tanda = task.tanda ?? (isDiscarded ? null : Math.ceil(task.prioridad / 5));
+    const tandaTone = tanda ? ((tanda - 1) % 4) + 1 : null;
 
     let badgeIcon = "clock";
     let badgeText = "En revisión";
@@ -1450,6 +1658,9 @@
     if (payStatus === "pagada") {
       amountText = task.monto !== null ? formatRub(task.monto) : task.pago;
       amountClass = "pos-amount is-paid";
+    } else if (payStatus === "en_revision" && task.monto !== null) {
+      amountText = formatRub(task.monto);
+      amountClass = "pos-amount is-review";
     } else if (isDiscarded && task.pago) {
       amountText = task.pago;
       amountClass = "pos-amount is-discarded";
@@ -1471,6 +1682,13 @@
         createElement(
           "span",
           { class: "pos-sub-row" },
+          platform
+            ? createElement(
+                "span",
+                { class: "plat-badge plat-badge-mini", "data-platform": platform.key, title: platform.nombre },
+                platform.sigla,
+              )
+            : null,
           createElement("span", { class: "pos-id" }, `#${task.id}`),
           task.anunciante ? createElement("span", { class: "pos-advertiser" }, task.anunciante) : null,
           task.notaEstado ? createElement("span", { class: "pos-hint-dot", "aria-hidden": "true" }) : null,
@@ -1491,6 +1709,7 @@
     );
 
     const metaChips = [
+      platform ? { label: "Plataforma", value: platform.nombre } : null,
       task.anunciante ? { label: "Anunciante", value: task.anunciante } : null,
       task.tiempoInforme && task.tiempoInforme !== "No indicado" ? { label: "Plazo", value: task.tiempoInforme } : null,
       task.repeticion && task.repeticion !== "No indicada" ? { label: "Frecuencia", value: task.repeticion } : null,
@@ -1584,6 +1803,8 @@
         class: "pos-card",
         "data-id": task.id,
         "data-pay-status": payStatus,
+        "data-plataforma": task.plataforma || null,
+        "data-tanda-tone": tandaTone ? String(tandaTone) : null,
         "data-tipo": task.tipo || null,
       },
       summary,
@@ -1614,7 +1835,7 @@
       rightChip = createElement(
         "span",
         { class: "pay-section-meta" },
-        `${tasks.length} ${tasks.length === 1 ? "esperando pago" : "esperando pago"}`,
+        totalAmount > 0 ? `${tasks.length} esperando · ${formatRub(totalAmount)} est.` : `${tasks.length} esperando pago`,
       );
     }
 
@@ -1631,11 +1852,51 @@
       rightChip,
     );
 
-    const list = createElement(
-      "div",
-      { class: "pos-list" },
-      ...tasks.map((task, idx) => (task.isPlaceholder ? createSlotCard(task, idx) : createPositionCard(task, idx))),
-    );
+    let listContent;
+    if (kind === "descartada") {
+      listContent = createElement(
+        "div",
+        { class: "pos-list" },
+        ...tasks.map((task, idx) => createPositionCard(task, idx)),
+      );
+    } else {
+      const byTanda = new Map();
+      for (const task of tasks) {
+        const tanda = task.tanda ?? Math.ceil(task.prioridad / 5);
+        if (!byTanda.has(tanda)) byTanda.set(tanda, []);
+        byTanda.get(tanda).push(task);
+      }
+      const sortedTandas = [...byTanda.entries()].sort((a, b) => a[0] - b[0]);
+      const tandaBlocks = [];
+      let cardIndex = 0;
+      for (const [tanda, tandaTasks] of sortedTandas) {
+        const tone = ((tanda - 1) % 4) + 1;
+        const start = String((tanda - 1) * 5 + 1).padStart(2, "0");
+        const end = String(tanda * 5).padStart(2, "0");
+        const block = createElement(
+          "div",
+          { class: "tanda-subblock", "data-tanda-tone": String(tone) },
+          createElement(
+            "div",
+            { class: "tanda-subhead" },
+            createElement("span", { class: "tanda-sub-dot", "aria-hidden": "true" }),
+            createElement("span", { class: "tanda-sub-label" }, `Tanda ${tanda} · ${start}–${end}`),
+            createElement("span", { class: "tanda-sub-count" }, `${tandaTasks.length}`),
+          ),
+          createElement(
+            "div",
+            { class: "pos-list" },
+            ...tandaTasks.map((task) => {
+              const card = task.isPlaceholder ? createSlotCard(task, cardIndex) : createPositionCard(task, cardIndex);
+              cardIndex += 1;
+              return card;
+            }),
+          ),
+        );
+        tandaBlocks.push(block);
+      }
+      listContent = createElement("div", { class: "tanda-subblocks" }, ...tandaBlocks);
+    }
 
     const section = createElement(
       "section",
@@ -1645,7 +1906,7 @@
         "aria-labelledby": headingId,
       },
       head,
-      list,
+      listContent,
     );
     section.style.setProperty("--i", String(sectionIndex));
     return section;
@@ -2519,6 +2780,11 @@
       dom.typeFilter.focus();
       return;
     }
+    if (state.emptyAction === "platform-todas") {
+      state.platformFilter = PLATFORM_ALL;
+      renderBoard({ animate: true });
+      return;
+    }
     if (typeof state.emptyAction !== "string" || !state.emptyAction.startsWith("filter-")) return;
     const nextFilter = state.emptyAction.replace("filter-", "");
     if (!FILTER_VALUES.includes(nextFilter)) return;
@@ -2773,22 +3039,29 @@
     const evidencePromise = loadEvidence();
 
     try {
-      const response = await fetch(DATA_URL, { cache: "no-store", signal: controller.signal });
-      if (!response.ok) throw new Error(`El servidor respondió con HTTP ${response.status}.`);
-      const payload = await response.json();
+      const [tasksRes, platformsRes] = await Promise.all([
+        fetch(DATA_URL, { cache: "no-store", signal: controller.signal }),
+        fetch(PLATFORMS_URL, { cache: "no-store", signal: controller.signal }).catch(() => null),
+      ]);
+      if (!tasksRes.ok) throw new Error(`El servidor respondió con HTTP ${tasksRes.status}.`);
+      const payload = await tasksRes.json();
+      const platformsPayload = platformsRes && platformsRes.ok ? await platformsRes.json().catch(() => null) : null;
       const tasks = normalizeTasks(payload);
       const activeTasks = tasks.filter((task) => !task.isPlaceholder && !task.isDiscarded);
       const [storedStatuses, evidence] = await Promise.all([Promise.resolve(readStoredStatuses()), evidencePromise]);
 
       state.tasks = tasks;
+      state.platforms = normalizePlatforms(platformsPayload);
       state.statuses = new Map(activeTasks.map((task) => [task.id, resolveTaskStatus(task, storedStatuses)]));
       state.checklists = readStoredChecklists(activeTasks);
       state.evidence = evidence;
       state.filter = "todas";
+      state.platformFilter = PLATFORM_ALL;
       state.typeFilter = TYPE_ALL;
       state.sort = "posicion";
       state.loaded = true;
       state.loading = false;
+      renderPlatformControls();
       syncTypeFilterOptions();
 
       dom.runbook.hidden = activeTasks.length === 0;
@@ -2815,12 +3088,34 @@
     dom.retryLoad.addEventListener("click", loadTasks);
     dom.resetView.addEventListener("click", () => {
       state.filter = "todas";
+      state.platformFilter = PLATFORM_ALL;
       state.typeFilter = TYPE_ALL;
       state.sort = "posicion";
       renderBoard({ animate: true });
       const control = dom.filterButtons.find((button) => button.dataset.filter === "todas");
       if (control) control.focus();
     });
+    if (dom.platformFilterGroup) {
+      dom.platformFilterGroup.addEventListener("click", (event) => {
+        if (!(event.target instanceof Element)) return;
+        const btn = event.target.closest("[data-platform-filter]");
+        if (!btn) return;
+        const next = btn.dataset.platformFilter || PLATFORM_ALL;
+        if (state.platformFilter === next) return;
+        state.platformFilter = next;
+        renderBoard({ animate: true });
+      });
+    }
+    if (dom.platformCards) {
+      dom.platformCards.addEventListener("click", (event) => {
+        if (!(event.target instanceof Element)) return;
+        const card = event.target.closest("[data-platform-card]");
+        if (!card) return;
+        const key = card.dataset.platformCard || PLATFORM_ALL;
+        state.platformFilter = state.platformFilter === key ? PLATFORM_ALL : key;
+        renderBoard({ animate: true });
+      });
+    }
     dom.emptyAction.addEventListener("click", handleEmptyAction);
     dom.sortOrder.addEventListener("change", () => {
       if (!Object.hasOwn(SORT_COPY, dom.sortOrder.value)) return;

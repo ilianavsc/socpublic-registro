@@ -1,6 +1,7 @@
 [
   {
     "id": "2472355",
+    "plataforma": "socpublic",
     "titulo": "Añadir el juego de Steam a tu lista de deseados (repetible)",
     "pago": "15.00 ₽",
     "monto": 15.00,
@@ -50,6 +51,7 @@
   },
   {
     "id": "2991296",
+    "plataforma": "socpublic",
     "titulo": "Solo ver una publicación en DS - SIN REACCIONES",
     "pago": "1.54 ₽",
     "monto": 1.54,
@@ -62,7 +64,7 @@
     "repeticion": "Una sola vez",
     "enlace": "https://t.me/doubleswap_crypto",
     "tipo": "tg-vista",
-    "tipo_etiqueta": "Telegram · Vista de publicación",
+    "tipo_etiqueta": "Telegram · Vista",
     "pasos": [
       "Entrar a https://t.me/doubleswap_crypto.",
       "Revisar las últimas 1-2 publicaciones sin reaccionar.",
@@ -74,6 +76,7 @@
   },
   {
     "id": "3203705",
+    "plataforma": "socpublic",
     "titulo": "Ver el video y darle Me gusta y suscribirte",
     "pago": "En revisión",
     "monto": null,
@@ -85,7 +88,7 @@
     "repeticion": "Una sola vez",
     "enlace": "https://www.youtube.com/watch?v=B0wvzCU0hZg",
     "tipo": "yt-ver-like-sub",
-    "tipo_etiqueta": "YouTube · Ver, like y suscripción",
+    "tipo_etiqueta": "YouTube · Ver, like y sub",
     "pasos": [
       "Abrir vista previa (ibb.co/1G2dm4NW) y buscar 'оплата зарубежных сервисов' en YouTube.",
       "Ver completo el video de 6:48 del canal Проверщик.",
@@ -98,6 +101,7 @@
   },
   {
     "id": "3118348",
+    "plataforma": "socpublic",
     "titulo": "Suscribirse al canal de YouTube",
     "pago": "En revisión",
     "monto": null,
@@ -122,6 +126,7 @@
   },
   {
     "id": "3016759",
+    "plataforma": "socpublic",
     "titulo": "Suscripción a Kick",
     "pago": "En revisión",
     "monto": null,
@@ -146,6 +151,7 @@
   },
   {
     "id": "3200593",
+    "plataforma": "socpublic",
     "titulo": "Ver un video (Telegram + YouTube)",
     "pago": "2.50 ₽",
     "monto": 2.50,
@@ -158,7 +164,7 @@
     "repeticion": "Cada 5 días",
     "enlace": "https://t.me/+OSNoFEzJu5RkNWU6",
     "tipo": "tg-yt-ver-sub",
-    "tipo_etiqueta": "Telegram + YouTube · Ver y suscripción",
+    "tipo_etiqueta": "TG + YT · Ver y sub",
     "pasos": [
       "Entrar al canal de Telegram 100Monet1 / 100moonet (https://t.me/+OSNoFEzJu5RkNWU6) y suscribirse (@bitivsc).",
       "Ver completo el video de YouTube (16:47) y suscribirse al canal.",
@@ -171,6 +177,7 @@
   },
   {
     "id": "3198385",
+    "plataforma": "socpublic",
     "titulo": "Suscribirse a 2 canales de YouTube",
     "pago": "1.20 ₽",
     "monto": 1.20,
@@ -195,6 +202,7 @@
   },
   {
     "id": "3202856",
+    "plataforma": "socpublic",
     "titulo": "Ver video corto en YouTube (0:49)",
     "pago": "1.20 ₽",
     "monto": 1.20,
@@ -219,6 +227,7 @@
   },
   {
     "id": "3181200",
+    "plataforma": "socpublic",
     "titulo": "Ver, like y comentario en YouTube",
     "pago": "2.90 ₽",
     "monto": 2.90,
@@ -244,6 +253,7 @@
   },
   {
     "id": "3188289",
+    "plataforma": "socpublic",
     "titulo": "Ver video corto en YouTube (0:44)",
     "pago": "1.00 ₽",
     "monto": 1.00,
@@ -268,6 +278,7 @@
   },
   {
     "id": "3196021",
+    "plataforma": "socpublic",
     "titulo": "Ver video corto en YouTube (0:43)",
     "pago": "1.20 ₽",
     "monto": 1.20,
@@ -292,6 +303,7 @@
   },
   {
     "id": "3192748",
+    "plataforma": "socpublic",
     "titulo": "Ver, like y comentario en YouTube",
     "pago": "3.30 ₽",
     "monto": 3.30,
@@ -317,13 +329,16 @@
   },
   {
     "id": "3147549",
+    "plataforma": "socpublic",
     "titulo": "Registro Hotskins",
-    "pago": "14,00 ₽",
+    "pago": "14.00 ₽",
     "estado": "descartada_enlace_roto",
     "prioridad": 1,
     "tiempo_informe": "30 minutos",
     "repeticion": "No indicada",
     "enlace": "https://long-voyage.com/?l=1889813",
+    "tipo": "web-registro",
+    "tipo_etiqueta": "Web · Registro",
     "pasos": [
       "Abrir https://long-voyage.com/?l=1889813 en la barra de direcciones",
       "Registrarse por correo",
@@ -369,8 +384,9 @@
   },
   {
     "id": "3204935",
+    "plataforma": "socpublic",
     "titulo": "Votación rápida: Instagram",
-    "pago": "1,50 ₽",
+    "pago": "1.50 ₽",
     "estado": "descartada_enlace_roto",
     "prioridad": 2,
     "tiempo_informe": "No indicado",
@@ -385,8 +401,9 @@
   },
   {
     "id": "3070445",
+    "plataforma": "socpublic",
     "titulo": "Suscripción a Max",
-    "pago": "1,00 ₽",
+    "pago": "1.00 ₽",
     "estado": "descartada_descarte_duro",
     "prioridad": 3,
     "tiempo_informe": "No indicado",
@@ -401,15 +418,16 @@
   },
   {
     "id": "3181029",
+    "plataforma": "socpublic",
     "titulo": "Poner un like en el trabajo",
-    "pago": "2,00 ₽",
+    "pago": "2.00 ₽",
     "estado": "descartada_descarte_duro",
     "prioridad": 4,
     "tiempo_informe": "No indicado",
     "repeticion": "No indicada",
     "enlace": "https://razmoroz-udachu.ru/songs?song=55",
     "tipo": "web-like",
-    "tipo_etiqueta": "Web · Like en concurso",
+    "tipo_etiqueta": "Web · Like",
     "pasos": [],
     "informe": "Exige teléfono ruso o chatbot de VK (y bloquea VPN de EE. UU.).",
     "imagen": null,
@@ -417,6 +435,7 @@
   },
   {
     "id": "3205509",
+    "plataforma": "socpublic",
     "titulo": "YouTube Search & Watch 8m (rob run cheat)",
     "pago": "3.50 ₽",
     "anunciante": "gabestar",
