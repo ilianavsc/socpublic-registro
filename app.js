@@ -24,7 +24,7 @@
     url: { label: "URL", icon: "link" },
     respuesta: { label: "Respuesta", icon: "message" },
   });
-  const FILTER_VALUES = ["todas", "en_revision", "pagada", "descartada"];
+  const FILTER_VALUES = ["todas", "en_revision", "pagada"];
   const TYPE_ALL = "todos";
   const PLATFORM_ALL = "todas";
   const PLATFORM_FALLBACK = Object.freeze({
@@ -987,13 +987,9 @@
   }
 
   function getCounts() {
-    const counts = { todas: 0, pagada: 0, en_revision: 0, descartada: 0 };
+    const counts = { todas: 0, pagada: 0, en_revision: 0 };
     for (const task of state.tasks) {
-      if (!matchesPlatformFilter(task)) continue;
-      if (task.isDiscarded) {
-        counts.descartada += 1;
-        continue;
-      }
+      if (!matchesPlatformFilter(task) || task.isDiscarded) continue;
       counts.todas += 1;
       const payStatus = getPayStatus(task);
       if (payStatus === "pagada") counts.pagada += 1;
@@ -1011,9 +1007,6 @@
   }
 
   function getVisibleTasks() {
-    if (state.filter === "descartada") {
-      return getDiscardedTasks().filter((task) => matchesPlatformFilter(task) && matchesTypeFilter(task)).sort((a, b) => a.orden - b.orden);
-    }
     const visible = getBoardSlots().filter((task) => {
       if (!matchesPlatformFilter(task) || !matchesTypeFilter(task)) return false;
       if (state.filter === "todas") return true;
@@ -1195,15 +1188,12 @@
     let actionLabel = "Ver todas";
     let action = "filter-todas";
 
-    if (state.platformFilter !== PLATFORM_ALL && counts.todas === 0 && counts.descartada === 0) {
+    if (state.platformFilter !== PLATFORM_ALL && counts.todas === 0) {
       const platform = getPlatformInfo(state.platformFilter);
       title = `Sin tareas en ${platform.nombre} todavía.`;
       copy = "Cuando registres tareas de esta plataforma aparecerán aquí.";
       actionLabel = "Ver todas las plataformas";
       action = "platform-todas";
-    } else if (state.filter === "descartada" && counts.descartada === 0) {
-      title = "No hay tareas descartadas.";
-      copy = "Las tareas descartadas se guardan aquí fuera de las tandas activas.";
     } else if (counts.todas === 0) {
       title = "La bitácora está vacía.";
       copy = "Añade tareas en data/tasks.json para empezar.";
@@ -1849,9 +1839,7 @@
 
     const fragment = document.createDocumentFragment();
     if (visible.length > 0) {
-      if (state.filter === "descartada") {
-        fragment.append(createPaySection("descartada", visible, 0));
-      } else if (state.filter === "pagada") {
+      if (state.filter === "pagada") {
         fragment.append(createPaySection("pagada", visible, 0));
       } else if (state.filter === "en_revision") {
         fragment.append(createPaySection("en_revision", visible, 0));
