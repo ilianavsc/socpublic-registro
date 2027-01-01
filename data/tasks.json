@@ -452,5 +452,30 @@
     "nota_estado": "@derevopark · Seguimiento + 2 likes en publicaciones · enviada 31/12 5:04 p.m. (2,567 aprobadas / 0 rechazadas)",
     "imagen": null,
     "comprobaciones": []
+  },
+  {
+    "id": "1301651",
+    "plataforma": "aviso",
+    "titulo": "Suscribirse y dar likes en Telegram (@miss_maximova)",
+    "pago": "1.00 ₽",
+    "monto": 1.00,
+    "estado": "hecha",
+    "estado_pago": "en_revision",
+    "anunciante": "nikita462",
+    "prioridad": 18,
+    "tanda": 4,
+    "tiempo_informe": "30 minutos",
+    "repeticion": "Una sola vez",
+    "enlace": "https://t.me/miss_maximova",
+    "tipo": "tg-suscripcion",
+    "tipo_etiqueta": "Telegram · Suscripción",
+    "pasos": [
+      "Abrir https://t.me/miss_maximova, suscribirse al canal y dar likes en los últimos 5 posts.",
+      "Enviar informe con usuario (@bitivsc) el 01/01/2027 5:59 p.m."
+    ],
+    "informe": "@miss_maximova · Suscripción + likes en últimos 5 posts · enviada 01/01 5:59 p.m. (8,597 aprobadas / 0 rechazadas)",
+    "nota_estado": "@miss_maximova · Suscripción + likes en últimos 5 posts · enviada 01/01 5:59 p.m. (8,597 aprobadas / 0 rechazadas)",
+    "imagen": null,
+    "comprobaciones": []
   }
 ]
