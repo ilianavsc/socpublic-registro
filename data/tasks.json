@@ -360,7 +360,7 @@
     "pago": "0.50 ₽",
     "monto": 0.50,
     "estado": "hecha",
-    "estado_pago": "en_revision",
+    "estado_pago": "pagada",
     "anunciante": "maladoigg",
     "prioridad": 14,
     "tanda": 3,
