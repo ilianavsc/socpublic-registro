@@ -529,5 +529,30 @@
     "nota_estado": "Sapna Chudhry · enviada 01/01 7:18 p.m.",
     "imagen": null,
     "comprobaciones": []
+  },
+  {
+    "id": "2736611",
+    "plataforma": "socpublic",
+    "titulo": "Suscribirse a canal de YouTube (ТОП 10 ФАКТОВ / @top10faktov2)",
+    "pago": "1.00 ₽",
+    "monto": 1.00,
+    "estado": "hecha",
+    "estado_pago": "en_revision",
+    "anunciante": "Vitovt1000",
+    "prioridad": 21,
+    "tanda": 5,
+    "tiempo_informe": "No indicado",
+    "repeticion": "Una sola vez",
+    "enlace": "https://www.youtube.com/@top10faktov2",
+    "tipo": "yt-suscripcion",
+    "tipo_etiqueta": "YouTube · Suscripción",
+    "pasos": [
+      "Abrir https://www.youtube.com/@top10faktov2 (ТОП 10 ФАКТОВ), ver ~2 min de video y suscribirse al canal.",
+      "Enviar informe el 01/01/2027 8:37 p.m."
+    ],
+    "informe": "ТОП 10 ФАКТОВ (@top10faktov2) · Suscripción + ~2 min de video · enviada 01/01 8:37 p.m. (1,036 aprobadas / 373 rechazadas)",
+    "nota_estado": "ТОП 10 ФАКТОВ (@top10faktov2) · Suscripción + ~2 min de video · enviada 01/01 8:37 p.m. (1,036 aprobadas / 373 rechazadas)",
+    "imagen": null,
+    "comprobaciones": []
   }
 ]
